@@ -41,6 +41,14 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 # Copiar código del backend
 COPY backend /var/www/backend
 
+# Crear directorios de caché/vistas de Laravel antes de composer install (evita error en package:discover)
+RUN mkdir -p /var/www/backend/storage/framework/cache/data \
+             /var/www/backend/storage/framework/sessions \
+             /var/www/backend/storage/framework/views \
+             /var/www/backend/storage/logs \
+             /var/www/backend/bootstrap/cache \
+    && chmod -R 775 /var/www/backend/storage /var/www/backend/bootstrap/cache
+
 # Instalar dependencias de Composer para producción
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
