@@ -847,6 +847,9 @@ export class BookingComponent implements OnInit {
       if (svc.image_url.startsWith('http://') || svc.image_url.startsWith('https://')) {
         return svc.image_url;
       }
+      if (svc.image_url.startsWith('/assets/') || svc.image_url.startsWith('assets/')) {
+        return svc.image_url.startsWith('/') ? svc.image_url : `/${svc.image_url}`;
+      }
       const cleanPath = svc.image_url.replace(/^\/?(storage\/)?/, '');
       const backendOrigin = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
       return `${backendOrigin}/storage/${cleanPath}`;
@@ -1032,18 +1035,17 @@ export class BookingComponent implements OnInit {
         }).format(parsed);
       }
     }
-    const salonName = this.salonProfile()?.short_name || this.salonProfile()?.display_name || this.salonProfile()?.name || 'nuestro estudio';
-    const serviceLabel = res.service_name || res.service?.name || 'Belleza';
+    const salonName = this.salonProfile()?.short_name || this.salonProfile()?.display_name || this.salonProfile()?.name || 'NÍTIDO';
+    const serviceLabel = res.service_name || res.service?.name || 'Lavado de Casco';
     const timeLabel = (res.start_time || '').substring(0, 5);
-    const msg = `✅ *¡Asistencia Confirmada!*\n\n`
-      + `🫧Hola ${salonName}, 🤍\n\n`
-      + `✨Confirmo mi asistencia a mi cita:\n\n`
-      + `👤 *Clienta:* ${res.client_name}\n`
-      + `💅 *Servicio:* ${serviceLabel}\n`
-      + `📅 *Fecha:* ${dateLabel}\n`
-      + `⏰ *Hora:* ${timeLabel}\n`
-      + `🔖 *Cita:* #${res.appointment_number}\n\n`
-      + `🫶🏻¡Nos vemos puntualmente!🫶🏻`;
+    const msg = `*Confirmación de Servicio - ${salonName}*\n\n`
+      + `Hola ${salonName}, confirmo mi reserva para la recogida de mi casco:\n\n`
+      + `*Cliente:* ${res.client_name}\n`
+      + `*Servicio:* ${serviceLabel}\n`
+      + `*Fecha:* ${dateLabel}\n`
+      + `*Recogida:* A partir de las ${timeLabel}\n`
+      + `*Reserva:* #${res.appointment_number}\n\n`
+      + `Quedo atento para coordinar la recogida.`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   }
 }
