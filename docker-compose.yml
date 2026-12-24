@@ -1,0 +1,193 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # -------------------------------------------------------------
+  # Base de Datos MySQL 8.0 — NÍTIDO
+  # -------------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: nitido_db
+    restart: unless-stopped
+    logging: *default-logging
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-SecretRootNitido2026!}
+      MYSQL_DATABASE: ${DB_DATABASE:-nitido}
+      MYSQL_USER: ${DB_USERNAME:-nitido_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-SecretDbNitido2026!}
+    volumes:
+      - nitido_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h localhost -u root --silent"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 5s
+    networks:
+      - nitido_net
+
+  # -------------------------------------------------------------
+  # Backend Laravel 12 & Filament (PHP 8.3-FPM) — NÍTIDO
+  # -------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: nitido_app
+    restart: unless-stopped
+    logging: *default-logging
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-nitido}
+      DB_USERNAME: ${DB_USERNAME:-nitido_user}
+      DB_PASSWORD: ${DB_PASSWORD:-SecretDbNitido2026!}
+      MAIL_MAILER: log
+      MAIL_NOTIFICATIONS_ENABLED: "false"
+    volumes:
+      - nitido_backend_storage:/var/www/backend/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    networks:
+      nitido_net:
+        aliases:
+          - app
+          - nitido_app
+
+  # -------------------------------------------------------------
+  # Procesador de Colas (Queue Worker) — NÍTIDO
+  # -------------------------------------------------------------
+  queue:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: nitido_queue
+    restart: unless-stopped
+    logging: *default-logging
+    command: php artisan queue:work --sleep=5 --tries=3 --max-time=3600
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-nitido}
+      DB_USERNAME: ${DB_USERNAME:-nitido_user}
+      DB_PASSWORD: ${DB_PASSWORD:-SecretDbNitido2026!}
+      MAIL_MAILER: log
+      MAIL_NOTIFICATIONS_ENABLED: "false"
+    volumes:
+      - nitido_backend_storage:/var/www/backend/storage
+    depends_on:
+      app:
+        condition: service_started
+      db:
+        condition: service_healthy
+    networks:
+      - nitido_net
+
+  # -------------------------------------------------------------
+  # Programador de Tareas Automáticas (Scheduler) — NÍTIDO
+  # -------------------------------------------------------------
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: nitido_scheduler
+    restart: unless-stopped
+    logging: *default-logging
+    command: php artisan schedule:work
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-nitido}
+      DB_USERNAME: ${DB_USERNAME:-nitido_user}
+      DB_PASSWORD: ${DB_PASSWORD:-SecretDbNitido2026!}
+      MAIL_MAILER: log
+      MAIL_NOTIFICATIONS_ENABLED: "false"
+    volumes:
+      - nitido_backend_storage:/var/www/backend/storage
+    depends_on:
+      app:
+        condition: service_started
+      db:
+        condition: service_healthy
+    networks:
+      - nitido_net
+
+  # -------------------------------------------------------------
+  # Servidor Web Nginx & Frontend Angular 19 — NÍTIDO
+  # Host: https://nitido.nuvex-tecnologia.com
+  # -------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    container_name: nitido_web
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      - VIRTUAL_HOST=${VIRTUAL_HOSTS:-${DOMAIN_NAME:-nitido.nuvex-tecnologia.com}}
+      - VIRTUAL_PORT=80
+      - VIRTUAL_NETWORK=${PROXY_NETWORK:-elan_default}
+      - LETSENCRYPT_HOST=${LETSENCRYPT_HOSTS:-${DOMAIN_NAME:-nitido.nuvex-tecnologia.com}}
+      - LETSENCRYPT_EMAIL=${ADMIN_EMAIL:-admin@nuvex-tecnologia.com}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8084}:80"
+    volumes:
+      - nitido_backend_storage:/var/www/backend/storage:ro
+      - ./docker/nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    networks:
+      - nitido_net
+      - elan_default
+
+volumes:
+  nitido_db_data:
+    driver: local
+  nitido_backend_storage:
+    driver: local
+
+networks:
+  nitido_net:
+    driver: bridge
+  elan_default:
+    external: true

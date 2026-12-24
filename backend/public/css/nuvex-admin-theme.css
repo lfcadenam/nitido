@@ -1,0 +1,3286 @@
+/* ==========================================================================
+   NUVEX MODERN CURVE UI — ADMIN & SUPERADMIN FILAMENT THEME
+   Estándar Oficial de Frontend para Dashboards Nuvex Tecnología
+   Paleta: Verde Esmeralda (#00C975) | Slate (#1E293B) | Canvas (#F0F4F8 / #111827)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --nuvex-emerald: #0d9488;
+  --nuvex-emerald-hover: #0f766e;
+  --nuvex-emerald-light: #e6f7f2;
+  --nuvex-bg-light: #F0F4F8;
+  --nuvex-surface-light: #FFFFFF;
+  --nuvex-border-light: #e2f0ea;
+  --nuvex-text-light: #1e3a5f;
+  --nuvex-muted-light: #64748B;
+
+  --nuvex-slate: #1e3a5f;
+  --nuvex-slate-elevated: #244673;
+  --nuvex-bg-dark: #0f172a;
+  --nuvex-surface-dark: #1e293b;
+  --nuvex-border-dark: rgba(255, 255, 255, 0.08);
+  --nuvex-text-dark: #F8FAFC;
+  --nuvex-muted-dark: #94A3B8;
+
+  --nuvex-radius-sidebar: 32px;
+  --nuvex-radius-card: 24px;
+  --nuvex-radius-btn: 14px;
+  --nuvex-radius-input: 14px;
+  --nuvex-radius-badge: 9999px;
+}
+
+/* ==========================================================================
+   1. TIPOGRAFÍA Y CANVAS GLOBAL (SIN SCROLL INNECESARIO)
+   ========================================================================== */
+html {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  background-color: var(--nuvex-bg-light) !important;
+  color: var(--nuvex-text-light) !important;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: 100% !important;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  background-color: var(--nuvex-bg-light) !important;
+  color: var(--nuvex-text-light) !important;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden !important;
+  min-height: 100% !important;
+}
+
+.dark html,
+.dark body {
+  background-color: var(--nuvex-bg-dark) !important;
+  color: var(--nuvex-text-dark) !important;
+}
+
+/* Scrollbar Minimalista Nuvex (Solo visible si el contenido excede la pantalla) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nuvex-emerald);
+}
+
+.dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--nuvex-emerald);
+}
+
+/* ==========================================================================
+   2. LAYOUT PRINCIPAL CON CANVAS ESPACIADO (CEREBRO NUVEX ARCHITECTURE)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  /* Sidebar Flotante Curva Nuvex (Fijada a la izquierda en Desktop) */
+  #fi-main-sidebar.fi-sidebar,
+  aside.fi-sidebar,
+  div.fi-sidebar.fi-main-sidebar {
+    width: 17rem !important;
+    min-width: 17rem !important;
+    max-width: 17rem !important;
+    position: fixed !important;
+    top: 1rem !important;
+    bottom: 1rem !important;
+    left: 1.25rem !important;
+    height: calc(100vh - 2rem) !important;
+    border-radius: var(--nuvex-radius-sidebar) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.35) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin: 0 !important;
+    background: #1E293B !important;
+    z-index: 30 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  #fi-main-sidebar.fi-sidebar::-webkit-scrollbar,
+  aside.fi-sidebar::-webkit-scrollbar,
+  div.fi-sidebar.fi-main-sidebar::-webkit-scrollbar,
+  .fi-sidebar nav.fi-sidebar-nav::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .dark #fi-main-sidebar.fi-sidebar,
+  .dark aside.fi-sidebar {
+    background: #111827 !important;
+    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Topbar Nuvex alineada a la derecha de la Sidebar */
+  .fi-topbar-ctn {
+    margin-left: 19.5rem !important;
+    width: calc(100% - 19.5rem) !important;
+    max-width: calc(100% - 19.5rem) !important;
+    padding: 1rem 1.25rem 0.5rem 0 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Layout principal a la derecha de la Sidebar en Desktop */
+  .fi-layout {
+    margin-left: 19.5rem !important;
+    width: calc(100% - 19.5rem) !important;
+    max-width: calc(100% - 19.5rem) !important;
+    padding: 0 1.25rem 1.5rem 0 !important;
+    background-color: transparent !important;
+    min-height: auto !important;
+    display: block !important;
+    box-sizing: border-box !important;
+  }
+
+  .fi-main-ctn {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE MÓVIL Y TABLET (PANTALLAS < 1024px)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  /* Reseteo completo del margen lateral en pantallas pequeñas */
+  .fi-topbar-ctn {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0.5rem 0.75rem !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+  }
+
+  .fi-layout {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background-color: var(--nuvex-bg-light) !important;
+    padding: 0.5rem 0.75rem 1.25rem 0.75rem !important;
+    display: block !important;
+    box-sizing: border-box !important;
+  }
+
+  .dark .fi-layout {
+    background-color: var(--nuvex-bg-dark) !important;
+  }
+
+  .fi-main-ctn {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Sidebar tipo Drawer Flotante en Móvil */
+  #fi-main-sidebar.fi-sidebar,
+  aside.fi-sidebar,
+  div.fi-sidebar.fi-main-sidebar {
+    position: fixed !important;
+    top: 0.75rem !important;
+    bottom: 0.75rem !important;
+    left: 0.75rem !important;
+    width: min(18rem, calc(100vw - 1.5rem)) !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    height: calc(100vh - 1.5rem) !important;
+    border-radius: 28px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 50 !important;
+    background: #1E293B !important;
+    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.4) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  /* Estado Oculto en Móvil */
+  #fi-main-sidebar.fi-sidebar:not(.fi-sidebar-open) {
+    transform: translateX(-115%) !important;
+  }
+
+  /* Estado Visible al abrir menú en Móvil */
+  #fi-main-sidebar.fi-sidebar.fi-sidebar-open {
+    transform: translateX(0) !important;
+  }
+
+  .fi-sidebar-close-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(4px) !important;
+    z-index: 45 !important;
+  }
+}
+
+main.fi-main {
+  background-color: transparent !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   3. SIDEBAR BRANDING, SELECTOR Y NAVEGACIÓN
+   ========================================================================== */
+.fi-sidebar header.fi-sidebar-header,
+.fi-sidebar .fi-sidebar-header-ctn,
+.fi-sidebar nav.fi-sidebar-nav {
+  background: transparent !important;
+  border: none !important;
+}
+
+.fi-sidebar header.fi-sidebar-header {
+  padding: 1rem 1.15rem 0.5rem 1.15rem !important;
+}
+
+/* Logo en la Sidebar */
+.fi-logo img {
+  height: 2.2rem !important;
+  max-height: 2.4rem !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+/* ==========================================================================
+   OCULTAR SELECTOR DE TENANT EN LA SIDEBAR
+   ========================================================================== */
+.fi-tenant-menu,
+.fi-sidebar .fi-tenant-menu,
+.fi-sidebar .fi-tenant-menu-trigger,
+.fi-sidebar .fi-tenant-menu-trigger-btn,
+.fi-sidebar [data-fi-tenant-menu-trigger],
+.fi-sidebar .fi-sidebar-header-controls,
+.fi-sidebar-header-controls .fi-tenant-menu {
+  display: none !important;
+}
+
+/* Rótulos de Grupos de Navegación */
+.fi-sidebar .fi-sidebar-group-label,
+.fi-sidebar .fi-sidebar-group-label span,
+.fi-sidebar .fi-sidebar-group-btn span,
+.fi-sidebar .fi-sidebar-group-header span,
+.fi-sidebar .fi-sidebar-group-header button span {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  padding-left: 12px !important;
+  margin-top: 8px !important;
+  margin-bottom: 2px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+}
+
+.fi-sidebar .fi-sidebar-group-btn svg,
+.fi-sidebar .fi-sidebar-group-header svg {
+  color: #FFFFFF !important;
+  stroke: currentColor !important;
+  opacity: 0.9 !important;
+}
+
+/* Items de Navegación Tipo Píldora — Máximo Contraste Blanco Puro */
+.fi-sidebar .fi-sidebar-item-btn,
+.fi-sidebar .fi-sidebar-item-button,
+.fi-sidebar a.fi-sidebar-item-btn,
+.fi-sidebar a.fi-sidebar-item-button,
+.fi-sidebar .fi-sidebar-item-label {
+  color: #FFFFFF !important;
+  border-radius: 14px;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+}
+
+.fi-sidebar .fi-sidebar-item-btn,
+.fi-sidebar .fi-sidebar-item-button,
+.fi-sidebar a.fi-sidebar-item-btn,
+.fi-sidebar a.fi-sidebar-item-button {
+  margin: 2px 8px !important;
+  padding: 8px 12px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.fi-sidebar .fi-sidebar-item-btn:hover,
+.fi-sidebar .fi-sidebar-item-button:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  transform: translateX(3px) !important;
+}
+
+.fi-sidebar .fi-sidebar-item-btn:hover .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item-button:hover .fi-sidebar-item-label {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+
+/* Item Activo en Modo Claro */
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-button,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-btn,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-button,
+.fi-sidebar .fi-sidebar-item-active > a,
+.fi-sidebar .fi-sidebar-item-active > button {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1) !important;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-label {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Iconos de la Sidebar */
+.fi-sidebar .fi-sidebar-item-icon,
+.fi-sidebar .fi-sidebar-item-btn svg,
+.fi-sidebar .fi-sidebar-item-button svg,
+.fi-sidebar .fi-sidebar-group-icon,
+.fi-sidebar svg:not(.fi-badge svg) {
+  color: #FFFFFF !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15)) !important;
+}
+
+/* Badges Contadores en Sidebar (ej. Citas '7', Servicios '8') */
+.fi-sidebar .fi-sidebar-item-badge-ctn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+  background-color: #FFFFFF !important;
+  color: #115e59 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 9999px !important;
+  min-width: 22px !important;
+  height: 22px !important;
+  padding: 0 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+  --tw-ring-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-offset-shadow: none !important;
+  text-shadow: none !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* Anular el baseline y display grid de Filament para centrar perfectamente el número */
+.fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge .fi-badge-label-ctn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important; /* Neutraliza el self-baseline de Filament que subía el número */
+  justify-self: center !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  line-height: 1 !important;
+}
+
+.fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge .fi-badge-label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #115e59 !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 11.5px !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-shadow: none !important;
+}
+
+/* Máxima especificidad para asegurar que el número del badge se vea nítido, oscuro y perfectamente centrado */
+.fi-sidebar .fi-sidebar-item .fi-sidebar-item-badge-ctn .fi-badge,
+.fi-sidebar .fi-sidebar-item .fi-sidebar-item-badge-ctn .fi-badge *,
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge,
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge *,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-badge-ctn .fi-badge,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-badge-ctn .fi-badge *,
+.fi-sidebar .fi-sidebar-item-btn:hover .fi-sidebar-item-badge-ctn .fi-badge,
+.fi-sidebar .fi-sidebar-item-btn:hover .fi-sidebar-item-badge-ctn .fi-badge *,
+.fi-sidebar a.fi-sidebar-item-btn:hover .fi-sidebar-item-badge-ctn .fi-badge,
+.fi-sidebar a.fi-sidebar-item-btn:hover .fi-sidebar-item-badge-ctn .fi-badge * {
+  color: #115e59 !important;
+  background-color: #FFFFFF !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* Sidebar Badges en Modo Oscuro (Pizarra / Slate) */
+.dark .fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+  background-color: #0d9488 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge .fi-badge-label {
+  color: #FFFFFF !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item .fi-sidebar-item-badge-ctn .fi-badge,
+.dark .fi-sidebar .fi-sidebar-item .fi-sidebar-item-badge-ctn .fi-badge *,
+.dark .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge,
+.dark .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge *,
+.dark .fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-badge-ctn .fi-badge,
+.dark .fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-badge-ctn .fi-badge *,
+.dark .fi-sidebar .fi-sidebar-item-btn:hover .fi-sidebar-item-badge-ctn .fi-badge,
+.dark .fi-sidebar .fi-sidebar-item-btn:hover .fi-sidebar-item-badge-ctn .fi-badge * {
+  color: #FFFFFF !important;
+  background-color: #0d9488 !important;
+  text-shadow: none !important;
+}
+
+/* Sidebar en Modo Oscuro: Pizarra / Slate (#1E293B) */
+.dark .fi-sidebar .fi-sidebar-group-label,
+.dark .fi-sidebar .fi-sidebar-group-btn span {
+  color: var(--nuvex-muted-dark) !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item-btn,
+.dark .fi-sidebar .fi-sidebar-item-button {
+  color: #CBD5E1 !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item-btn:hover,
+.dark .fi-sidebar .fi-sidebar-item-button:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #FFFFFF !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+.dark .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-button,
+.dark .fi-sidebar .fi-sidebar-item.fi-sidebar-item-active .fi-sidebar-item-btn {
+  background: rgba(0, 201, 117, 0.18) !important;
+  color: var(--nuvex-emerald) !important;
+  box-shadow: 0 4px 14px rgba(0, 201, 117, 0.15) !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item-icon,
+.dark .fi-sidebar .fi-sidebar-item-btn svg {
+  color: #94A3B8 !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+.dark .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-btn svg {
+  color: var(--nuvex-emerald) !important;
+}
+
+.dark .fi-sidebar .fi-tenant-menu-trigger,
+.dark .fi-sidebar .fi-tenant-menu-trigger-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ==========================================================================
+   4. TOPBAR PÍLDORA ELEVADA
+   ========================================================================== */
+.fi-topbar,
+nav.fi-topbar,
+header.fi-topbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  border-radius: var(--nuvex-radius-card) !important;
+  margin: 0 !important;
+  padding: 0.5rem 1.25rem !important;
+  box-shadow: 0 4px 20px -3px rgba(0, 0, 0, 0.03) !important;
+  transition: all 0.3s ease !important;
+}
+
+.dark .fi-topbar,
+.dark nav.fi-topbar,
+.dark header.fi-topbar {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  box-shadow: 0 6px 22px -3px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Buscador en Topbar */
+.fi-topbar .fi-global-search-field input,
+.fi-topbar input[type="search"] {
+  border-radius: var(--nuvex-radius-badge) !important;
+  border: 1px solid #CBD5E1 !important;
+  background-color: #F8FAFC !important;
+  font-size: 13px !important;
+  padding: 8px 16px 8px 36px !important;
+}
+
+.dark .fi-topbar .fi-global-search-field input,
+.dark .fi-topbar input[type="search"] {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #182234 !important;
+  color: #F8FAFC !important;
+}
+
+/* User Menu & Avatar en Topbar */
+.fi-topbar-ctn,
+.fi-topbar,
+.fi-topbar-end,
+.fi-user-menu {
+  overflow: visible !important;
+}
+
+.fi-user-menu-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  outline: none !important;
+  background: transparent !important;
+  padding: 2px !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.fi-user-menu-trigger:hover {
+  border-color: var(--nuvex-emerald) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2) !important;
+}
+
+.fi-user-menu-trigger:focus,
+.fi-user-menu-trigger:focus-visible {
+  outline: none !important;
+  border-color: var(--nuvex-emerald) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.35) !important;
+}
+
+.fi-user-menu-trigger .fi-avatar,
+.fi-user-menu-trigger img {
+  border-radius: 9999px !important;
+  overflow: hidden !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ==========================================================================
+   5. BOTONES DE ACCIÓN DE CABECERA (HEADER ACTIONS EN LISTAS)
+   ========================================================================== */
+.fi-page {
+  gap: 1rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.fi-page-header {
+  margin-bottom: 0.5rem !important;
+}
+
+.fi-page-header-actions-ctn {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.75rem !important;
+}
+
+.fi-btn,
+.fi-page-header-actions-ctn a.fi-btn,
+.fi-page-header-actions-ctn button.fi-btn {
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  padding: 9px 20px !important;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Botón Primario Global (Crear, Guardar, Confirmar) */
+/* Botón Primario Global (Crear, Guardar, Confirmar - Color Sólido) */
+.fi-btn.fi-color-primary,
+button.fi-btn.fi-color-primary,
+a.fi-btn.fi-color-primary,
+.fi-btn-color-primary,
+.fi-form-actions button[type="submit"] {
+  background: #0d9488 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.28) !important;
+}
+
+.fi-btn.fi-color-primary:hover,
+button.fi-btn.fi-color-primary:hover,
+a.fi-btn.fi-color-primary:hover,
+.fi-btn-color-primary:hover,
+.fi-form-actions button[type="submit"]:hover {
+  background: #0f766e !important;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.38) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Botón Secundario / Gris (ej: Vista Calendario, Cancelar, Filtros) */
+.fi-btn.fi-color-gray,
+button.fi-btn.fi-color-gray,
+a.fi-btn.fi-color-gray,
+.fi-page-header-actions-ctn a.fi-btn:not(.fi-color-primary),
+.fi-page-header-actions-ctn button.fi-btn:not(.fi-color-primary) {
+  background: #FFFFFF !important;
+  border: 1.5px solid #E2E8F0 !important;
+  color: #1E293B !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
+}
+
+.dark .fi-btn.fi-color-gray,
+.dark button.fi-btn.fi-color-gray,
+.dark a.fi-btn.fi-color-gray,
+.dark .fi-page-header-actions-ctn a.fi-btn:not(.fi-color-primary),
+.dark .fi-page-header-actions-ctn button.fi-btn:not(.fi-color-primary) {
+  background: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  color: #F8FAFC !important;
+}
+
+.fi-btn.fi-color-gray:hover,
+button.fi-btn.fi-color-gray:hover,
+a.fi-btn.fi-color-gray:hover,
+.fi-page-header-actions-ctn a.fi-btn:not(.fi-color-primary):hover,
+.fi-page-header-actions-ctn button.fi-btn:not(.fi-color-primary):hover {
+  background: #F8FAFC !important;
+  border-color: #CBD5E1 !important;
+  color: #0D9488 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Botón Peligro / Cancelar Cita (Color Sólido) */
+.fi-btn.fi-color-danger,
+button.fi-btn.fi-color-danger,
+a.fi-btn.fi-color-danger {
+  background: #ef4444 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.28) !important;
+}
+
+.fi-btn.fi-color-danger:hover {
+  background: #dc2626 !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ==========================================================================
+   6. TARJETAS ELEVADAS SUAVES (SOFT NEUMORPHIC CARDS)
+   ========================================================================== */
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-chart,
+.fi-card {
+  border-radius: var(--nuvex-radius-card) !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  background-color: var(--nuvex-surface-light) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.025) !important;
+  overflow: hidden !important;
+  transition: all 0.25s ease !important;
+}
+
+.fi-section {
+  border-radius: var(--nuvex-radius-card) !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  background-color: var(--nuvex-surface-light) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.025) !important;
+  overflow: visible !important; /* Permite que los desplegables de selección y fechas floten sin ser recortados */
+  transition: all 0.25s ease !important;
+}
+
+.dark .fi-ta-ctn,
+.dark .fi-wi-stats-overview-stat,
+.dark .fi-wi-chart,
+.dark .fi-card {
+  border-color: var(--nuvex-border-dark) !important;
+  background-color: var(--nuvex-surface-dark) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .fi-section {
+  border-color: var(--nuvex-border-dark) !important;
+  background-color: var(--nuvex-surface-dark) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3) !important;
+  overflow: visible !important;
+}
+
+/* ==========================================================================
+   7. TARJETAS KPI CON BADGE CIRCULAR (KPI STAT WIDGETS)
+   ========================================================================== */
+.fi-wi-stats-overview-stat {
+  position: relative !important;
+  padding: 1.5rem 1.65rem !important;
+  border-radius: 24px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.25s ease !important;
+}
+
+.dark .fi-wi-stats-overview-stat {
+  background-color: var(--nuvex-slate) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3) !important;
+}
+
+.fi-wi-stats-overview-stat:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.06), 0 10px 15px -6px rgba(0, 0, 0, 0.03) !important;
+}
+
+.dark .fi-wi-stats-overview-stat:hover {
+  box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.45) !important;
+}
+
+.fi-wi-stats-overview-stat-content {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.fi-wi-stats-overview-stat-label-ctn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  color: var(--nuvex-muted-light) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
+.dark .fi-wi-stats-overview-stat-label {
+  color: var(--nuvex-muted-dark) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+  font-size: 1.85rem !important;
+  font-weight: 800 !important;
+  color: var(--nuvex-text-light) !important;
+  line-height: 1.2 !important;
+  margin-top: 0.35rem !important;
+  letter-spacing: -0.02em !important;
+}
+
+.dark .fi-wi-stats-overview-stat-value {
+  color: var(--nuvex-text-dark) !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+  margin-top: 0.65rem !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  color: var(--nuvex-muted-light) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.4rem !important;
+}
+
+.dark .fi-wi-stats-overview-stat-description {
+  color: var(--nuvex-muted-dark) !important;
+}
+
+/* Badge circular flotante en esquina superior derecha de la tarjeta KPI */
+.fi-wi-stats-overview-stat-label-ctn svg {
+  position: absolute !important;
+  top: -0.25rem !important;
+  right: 0 !important;
+  width: 2.6rem !important;
+  height: 2.6rem !important;
+  padding: 8px !important;
+  border-radius: 50% !important;
+  background-color: var(--nuvex-emerald-light) !important;
+  color: var(--nuvex-emerald) !important;
+  box-shadow: 0 4px 12px rgba(0, 201, 117, 0.15) !important;
+  flex-shrink: 0 !important;
+}
+
+.dark .fi-wi-stats-overview-stat-label-ctn svg {
+  background-color: rgba(0, 201, 117, 0.16) !important;
+  color: var(--nuvex-emerald) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+.fi-wi-stats-overview-stat-description svg {
+  display: none !important;
+}
+
+/* ==========================================================================
+   8. TABLAS ELEGANTES, ENCABEZADOS Y PREVENCIÓN DE SCROLL HORIZONTAL
+   ========================================================================== */
+.fi-ta-ctn {
+  border-radius: var(--nuvex-radius-card) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.fi-ta-content-ctn,
+.fi-ta-content {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  scrollbar-width: thin !important;
+}
+
+@media (min-width: 1024px) {
+  .fi-ta-ctn {
+    overflow-x: hidden !important;
+  }
+  .fi-ta-content {
+    overflow-x: hidden !important;
+  }
+}
+
+.fi-ta-table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+}
+
+.fi-ta-header {
+  padding: 12px 18px !important;
+  border-bottom: 1px solid var(--nuvex-border-light) !important;
+  background-color: #FFFFFF !important;
+}
+
+.dark .fi-ta-header {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-bottom-color: var(--nuvex-border-dark) !important;
+}
+
+.fi-ta-table thead tr {
+  background-color: #F8FAFC !important;
+  border-bottom: 1px solid var(--nuvex-border-light) !important;
+}
+
+.dark .fi-ta-table thead tr {
+  background-color: #182234 !important;
+  border-bottom-color: var(--nuvex-border-dark) !important;
+}
+
+.fi-ta-table thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--nuvex-muted-light) !important;
+  padding: 10px 14px !important;
+  white-space: nowrap !important;
+}
+
+.dark .fi-ta-table thead th {
+  color: var(--nuvex-muted-dark) !important;
+}
+
+.fi-ta-table tbody tr {
+  transition: background-color 0.15s ease !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+}
+
+.dark .fi-ta-table tbody tr {
+  border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.fi-ta-table tbody tr:hover {
+  background-color: #F8FAFC !important;
+}
+
+.dark .fi-ta-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.fi-ta-table tbody td {
+  padding: 10px 14px !important;
+  font-size: 13px !important;
+  vertical-align: middle !important;
+}
+
+/* Envoltura natural de textos largos (ej: Servicio, Nombres) para evitar overflow */
+.fi-ta-table tbody td .fi-ta-text,
+.fi-ta-table tbody td .fi-wrapped,
+.fi-ta-table .fi-ta-text.fi-wrapped,
+.fi-ta-table .fi-wrapped * {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Mantener compactos e indivisibles los badges y acciones */
+.fi-ta-table tbody td .fi-badge,
+.fi-ta-table tbody td .fi-ta-badge,
+.fi-ta-table td.fi-ta-actions-cell,
+.fi-ta-table .fi-ta-actions {
+  white-space: nowrap !important;
+}
+
+/* Buscador en la tabla: Píldora única y limpia */
+.fi-ta-search-field .fi-input-wrp {
+  border-radius: 9999px !important;
+  border: 1px solid #CBD5E1 !important;
+  background-color: #F8FAFC !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transition: all 0.2s ease !important;
+}
+
+.fi-ta-search-field .fi-input-wrp:focus-within {
+  border-color: var(--nuvex-emerald) !important;
+  box-shadow: 0 0 0 3px rgba(0, 201, 117, 0.15) !important;
+  background-color: #FFFFFF !important;
+}
+
+.dark .fi-ta-search-field .fi-input-wrp {
+  background-color: #182234 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.dark .fi-ta-search-field .fi-input-wrp:focus-within {
+  border-color: var(--nuvex-emerald) !important;
+  background-color: #1E293B !important;
+}
+
+.fi-ta-search-field input,
+.fi-ta-search-field input.fi-input {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  font-size: 13px !important;
+}
+
+.dark .fi-ta-search-field input,
+.dark .fi-ta-search-field input.fi-input {
+  background: transparent !important;
+  border: none !important;
+  color: #F8FAFC !important;
+}
+
+/* ==========================================================================
+   9. BOTONES NUVEX (VERDE ESMERALDA)
+   ========================================================================== */
+.fi-btn-primary,
+button.fi-btn.fi-color-primary,
+a.fi-btn.fi-color-primary {
+  background: var(--nuvex-emerald) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: var(--nuvex-radius-btn) !important;
+  font-weight: 600 !important;
+  padding: 8px 18px !important;
+  box-shadow: 0 4px 14px rgba(0, 201, 117, 0.28) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.fi-btn-primary:hover,
+button.fi-btn.fi-color-primary:hover,
+a.fi-btn.fi-color-primary:hover {
+  background: var(--nuvex-emerald-hover) !important;
+  box-shadow: 0 6px 20px rgba(0, 201, 117, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+.fi-btn-color-gray,
+button.fi-btn.fi-color-gray {
+  border-radius: var(--nuvex-radius-btn) !important;
+  border-color: #CBD5E1 !important;
+}
+
+/* ==========================================================================
+   10. BADGES Y PÍLDORAS (DISEÑO LIMPIO SIN EMOJIS)
+   ========================================================================== */
+.fi-badge {
+  border-radius: var(--nuvex-radius-badge) !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.02em !important;
+  padding: 4px 12px !important;
+}
+
+/* Badges sobre botones de icono (como el embudo de filtros) */
+.fi-icon-btn-badge-ctn {
+  position: absolute !important;
+  top: -4px !important;
+  right: -4px !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+
+.fi-icon-btn-badge-ctn .fi-badge {
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 4px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15) !important;
+}
+
+.fi-icon-btn {
+  border-radius: 12px !important;
+  transition: all 0.2s ease !important;
+}
+
+.fi-icon-btn:hover {
+  background-color: rgba(0, 201, 117, 0.08) !important;
+}
+
+.dark .fi-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ==========================================================================
+   11. INPUTS, SELECTS Y FORMULARIOS (DISEÑO LIMPIO Y PRESENTABLE)
+   ========================================================================== */
+.fi-fo-field-wrp {
+  margin-bottom: 0.25rem !important;
+}
+
+.fi-fo-field-wrp-label span {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #1E293B !important;
+  letter-spacing: -0.01em !important;
+}
+
+.dark .fi-fo-field-wrp-label span {
+  color: #E2E8F0 !important;
+}
+
+.fi-input-wrp {
+  min-height: 44px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid #E2E8F0 !important;
+  background-color: #F8FAFC !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.fi-input-wrp:focus-within {
+  background-color: #FFFFFF !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.14) !important;
+}
+
+.dark .fi-input-wrp {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: #182234 !important;
+}
+
+.fi-input-wrp-label {
+  padding-left: 0.85rem !important;
+  padding-right: 0.45rem !important;
+  font-weight: 600 !important;
+  color: #64748B !important;
+  font-size: 13px !important;
+}
+
+.dark .fi-input-wrp-label {
+  color: #94A3B8 !important;
+}
+
+.fi-input, .fi-select, select.fi-select-input, input.fi-input {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #0F172A !important;
+  min-width: 0 !important;
+}
+
+.dark .fi-input, .dark .fi-select, .dark select.fi-select-input, .dark input.fi-input {
+  color: #F8FAFC !important;
+}
+
+/* Evitar que las flechas de spinner en inputs numéricos reduzcan el espacio de texto */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  margin: 0 !important;
+  opacity: 0.5 !important;
+}
+
+/* ==========================================================================
+   12. MODALES ELEVADOS Y SECCIONES INTERNAS
+   ========================================================================== */
+.fi-modal-window-ctn {
+  padding: 1rem !important;
+  max-height: 100vh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.fi-modal-window {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100vh - 2.5rem) !important;
+  max-height: calc(100dvh - 2.5rem) !important;
+  border-radius: 26px !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  overflow: hidden !important;
+}
+
+.dark .fi-modal-window {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+}
+
+.fi-modal-header {
+  flex-shrink: 0 !important;
+  padding: 1.25rem 1.75rem !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+  background-color: #FFFFFF !important;
+}
+
+.dark .fi-modal-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: var(--nuvex-surface-dark) !important;
+}
+
+.fi-modal-heading {
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  letter-spacing: -0.02em !important;
+}
+
+.dark .fi-modal-heading {
+  color: #F8FAFC !important;
+}
+
+.fi-modal-content {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 1.5rem 1.75rem !important;
+  max-height: calc(100vh - 12rem) !important;
+  max-height: calc(100dvh - 12rem) !important;
+}
+
+/* Scrollbar estilizada y suave para el contenido del modal */
+.fi-modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+.fi-modal-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.fi-modal-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.fi-modal-content::-webkit-scrollbar-thumb:hover {
+  background: #00c975;
+}
+.dark .fi-modal-content::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+.dark .fi-modal-content::-webkit-scrollbar-thumb:hover {
+  background: #00c975;
+}
+
+/* Tarjetas de Sección internas en Modales */
+.fi-modal .fi-section {
+  border-radius: 20px !important;
+  border: 1px solid #E2E8F0 !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
+}
+
+.dark .fi-modal .fi-section {
+  background-color: #1E293B !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.fi-modal .fi-section-header {
+  padding: 1rem 1.25rem 0.5rem 1.25rem !important;
+}
+
+.fi-modal .fi-section-header-heading {
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+}
+
+.dark .fi-modal .fi-section-header-heading {
+  color: #F8FAFC !important;
+}
+
+.fi-modal .fi-section-header-description {
+  font-size: 12px !important;
+  color: #64748B !important;
+}
+
+.dark .fi-modal .fi-section-header-description {
+  color: #94A3B8 !important;
+}
+
+.fi-modal-footer {
+  flex-shrink: 0 !important;
+  padding: 1.125rem 1.75rem !important;
+  border-top: 1px solid #F1F5F9 !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.03) !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.dark .fi-modal-footer {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: #1E293B !important;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Responsive Ergonómico para Dispositivos Móviles y Tablets */
+@media (max-width: 768px) {
+  .fi-modal-window-ctn {
+    padding: 0.5rem !important;
+    align-items: flex-end !important;
+  }
+  .fi-modal-window {
+    max-height: calc(100vh - 1rem) !important;
+    max-height: calc(100dvh - 1rem) !important;
+    border-radius: 20px 20px 14px 14px !important;
+    width: 100% !important;
+  }
+  .fi-modal-header {
+    padding: 1rem 1.25rem !important;
+  }
+  .fi-modal-content {
+    padding: 1rem 1.25rem !important;
+    max-height: calc(100vh - 10rem) !important;
+    max-height: calc(100dvh - 10rem) !important;
+  }
+  .fi-modal-footer {
+    padding: 0.875rem 1.25rem !important;
+  }
+  .fi-modal-footer .fi-modal-actions {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+  }
+  .fi-modal-footer .fi-modal-actions > * {
+    width: 100% !important;
+  }
+}
+
+/* ==========================================================================
+   13. PANTALLA DE LOGIN (FILAMENT SIMPLE LAYOUT)
+   ========================================================================== */
+.fi-simple-layout {
+  background: var(--nuvex-bg-light) !important;
+  min-height: 100vh;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 1.5rem !important;
+}
+
+.dark .fi-simple-layout {
+  background: var(--nuvex-bg-dark) !important;
+}
+
+.fi-simple-main {
+  background: var(--nuvex-surface-light) !important;
+  border-radius: var(--nuvex-radius-sidebar) !important;
+  padding: 2.5rem 2rem !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
+  max-width: 440px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
+
+.dark .fi-simple-main {
+  background: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+.fi-simple-header-heading {
+  font-size: 1.5rem !important;
+  font-weight: 800 !important;
+  color: var(--nuvex-text-light) !important;
+  letter-spacing: -0.02em !important;
+  text-align: center !important;
+}
+
+.dark .fi-simple-header-heading {
+  color: var(--nuvex-text-dark) !important;
+}
+
+/* ==========================================================================
+   14. CALENDARIO INTERACTIVO NUVEX
+   ========================================================================== */
+.salonesgo-grid-layout {
+  border-radius: var(--nuvex-radius-card) !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.025) !important;
+}
+
+.dark .salonesgo-container {
+  color: var(--nuvex-text-dark) !important;
+}
+
+.dark .salonesgo-grid-layout {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .salonesgo-left-panel {
+  border-color: var(--nuvex-border-dark) !important;
+}
+
+.dark .filter-card {
+  background-color: #182234 !important;
+  border-color: var(--nuvex-border-dark) !important;
+}
+
+.dark .filter-pill-btn {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  color: #CBD5E1 !important;
+}
+
+.dark .filter-pill-btn:hover {
+  background-color: rgba(0, 201, 117, 0.12) !important;
+  color: var(--nuvex-emerald) !important;
+}
+
+.dark .cal-nav-btn {
+  background-color: #182234 !important;
+  border-color: var(--nuvex-border-dark) !important;
+  color: #F8FAFC !important;
+}
+
+.dark .cal-col-header,
+.dark .cal-grid-body {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+}
+
+.dark .cal-day-cell {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+}
+
+.dark .cal-time-slot {
+  border-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ==========================================================================
+   15. DESPLEGABLES Y SELECTORES AMPLIOS (DROPDOWN MENUS DE SERVICIOS)
+   ========================================================================== */
+.fi-section-content-ctn,
+.fi-section-content,
+.fi-input-wrp {
+  overflow: visible !important;
+}
+
+/* Forzar que el desplegable Choices SIEMPRE abra hacia abajo con sombra limpia y scroll vertical */
+.choices__list--dropdown,
+.choices.is-flipped .choices__list--dropdown,
+.choices__list--dropdown.is-flipped,
+[role="listbox"] {
+  top: 100% !important;
+  bottom: auto !important;
+  margin-top: 6px !important;
+  margin-bottom: 0 !important;
+  max-height: 280px !important;
+  overflow-y: auto !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 20px 45px -5px rgba(0, 0, 0, 0.18), 0 8px 20px rgba(0, 0, 0, 0.06) !important;
+  padding: 8px !important;
+  z-index: 9999 !important;
+  position: absolute !important;
+}
+
+/* Paneles desplegables flotantes de Filament (Bulk actions, Menús de acciones, Filtros, User Menu) */
+.fi-dropdown-panel {
+  border-radius: 18px !important;
+  border: 1px solid var(--nuvex-border-light) !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 20px 45px -5px rgba(0, 0, 0, 0.16), 0 8px 20px rgba(0, 0, 0, 0.06) !important;
+  padding: 8px !important;
+  z-index: 9999 !important;
+}
+
+/* User Menu Dropdown Items & Buttons */
+.fi-dropdown-list {
+  padding: 2px !important;
+}
+
+.fi-dropdown-list-item,
+.fi-dropdown-list-item-btn,
+button.fi-dropdown-list-item-btn,
+a.fi-dropdown-list-item-btn,
+.fi-dropdown-panel [role="menuitem"],
+.fi-dropdown-panel a,
+.fi-dropdown-panel button {
+  border-radius: 12px !important;
+  padding: 9px 14px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  transition: all 0.15s ease !important;
+  color: var(--nuvex-text-light) !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+}
+
+.fi-dropdown-list-item:hover,
+.fi-dropdown-list-item-btn:hover,
+button.fi-dropdown-list-item-btn:hover,
+a.fi-dropdown-list-item-btn:hover,
+.fi-dropdown-panel [role="menuitem"]:hover,
+.fi-dropdown-panel a:hover,
+.fi-dropdown-panel button:hover {
+  background-color: var(--nuvex-emerald-light) !important;
+  color: var(--nuvex-emerald-hover) !important;
+  font-weight: 600 !important;
+}
+
+.fi-dropdown-list-item-btn .fi-icon,
+.fi-dropdown-list-item-btn svg,
+.fi-dropdown-panel svg {
+  color: var(--nuvex-emerald) !important;
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+  flex-shrink: 0 !important;
+}
+
+/* Botón de Salir / Logout (Color Danger) */
+.fi-dropdown-list-item-btn[class*="danger"],
+.fi-dropdown-list-item-color-danger,
+button.fi-dropdown-list-item-btn[class*="danger"],
+form[action*="logout"] button {
+  color: #e11d48 !important;
+}
+
+.fi-dropdown-list-item-btn[class*="danger"] .fi-icon,
+.fi-dropdown-list-item-btn[class*="danger"] svg,
+.fi-dropdown-list-item-color-danger .fi-icon,
+.fi-dropdown-list-item-color-danger svg,
+form[action*="logout"] button svg {
+  color: #e11d48 !important;
+}
+
+.fi-dropdown-list-item-btn[class*="danger"]:hover,
+.fi-dropdown-list-item-color-danger:hover,
+button.fi-dropdown-list-item-btn[class*="danger"]:hover,
+form[action*="logout"] button:hover {
+  background-color: #ffe4e6 !important;
+  color: #be123c !important;
+}
+
+[role="option"],
+.choices__item--choice {
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  transition: all 0.15s ease !important;
+  margin-bottom: 2px !important;
+  color: var(--nuvex-text-light) !important;
+}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"],
+.choices__item--choice.is-highlighted {
+  background-color: var(--nuvex-emerald-light) !important;
+  color: var(--nuvex-emerald-hover) !important;
+  font-weight: 700 !important;
+}
+
+/* Encabezados de Grupos/Categorías en los Selectores */
+[role="group"] .fi-dropdown-header,
+.choices__group,
+.choices__heading {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #0f766e !important;
+  background-color: #f0fdf4 !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  margin: 6px 0 4px 0 !important;
+}
+
+.dark .fi-dropdown-panel,
+.dark [role="listbox"],
+.dark .choices__list--dropdown {
+  background-color: var(--nuvex-surface-dark) !important;
+  border-color: var(--nuvex-border-dark) !important;
+  box-shadow: 0 25px 50px -5px rgba(0, 0, 0, 0.6) !important;
+}
+
+.dark [role="option"],
+.dark .choices__item--choice {
+  color: var(--nuvex-text-dark) !important;
+}
+
+.dark [role="option"]:hover,
+.dark [role="option"][aria-selected="true"],
+.dark .choices__item--choice.is-highlighted {
+  background-color: rgba(13, 148, 136, 0.25) !important;
+  color: #5eead4 !important;
+}
+
+.dark [role="group"] .fi-dropdown-header,
+.dark .choices__group,
+.dark .choices__heading {
+  color: #5eead4 !important;
+  background-color: rgba(13, 148, 136, 0.15) !important;
+}
+
+.dark .fi-dropdown-list-item,
+.dark .fi-dropdown-list-item-btn,
+.dark button.fi-dropdown-list-item-btn,
+.dark a.fi-dropdown-list-item-btn,
+.dark .fi-dropdown-panel [role="menuitem"],
+.dark .fi-dropdown-panel a,
+.dark .fi-dropdown-panel button {
+  color: var(--nuvex-text-dark) !important;
+}
+
+.dark .fi-dropdown-list-item:hover,
+.dark .fi-dropdown-list-item-btn:hover,
+.dark button.fi-dropdown-list-item-btn:hover,
+.dark a.fi-dropdown-list-item-btn:hover,
+.dark .fi-dropdown-panel [role="menuitem"]:hover,
+.dark .fi-dropdown-panel a:hover,
+.dark .fi-dropdown-panel button:hover {
+  background-color: rgba(13, 148, 136, 0.25) !important;
+  color: #5eead4 !important;
+}
+
+.dark .fi-dropdown-list-item-btn[class*="danger"],
+.dark .fi-dropdown-list-item-color-danger,
+.dark button.fi-dropdown-list-item-btn[class*="danger"],
+.dark form[action*="logout"] button {
+  color: #fda4af !important;
+}
+
+.dark .fi-dropdown-list-item-btn[class*="danger"]:hover,
+.dark .fi-dropdown-list-item-color-danger:hover,
+.dark button.fi-dropdown-list-item-btn[class*="danger"]:hover,
+.dark form[action*="logout"] button:hover {
+  background-color: rgba(225, 29, 72, 0.2) !important;
+  color: #fecdd3 !important;
+}
+
+/* ==========================================================================
+   16. LOGO CITACLAVE — NÍTIDO, CENTRADO Y SIN DUPLICADOS
+   ========================================================================== */
+.fi-logo-dark,
+.fi-logo.hidden,
+.fi-logo-light.hidden,
+img.fi-logo-dark {
+  display: none !important;
+}
+
+.fi-logo,
+.fi-logo-light,
+img.fi-logo,
+img.fi-logo-light {
+  display: block !important;
+  margin: 0 auto !important;
+  height: 54px !important;
+  max-height: 58px !important;
+  width: auto !important;
+  object-fit: contain !important;
+  transition: all 0.2s ease !important;
+}
+
+.fi-sidebar-header .fi-logo,
+.fi-topbar-brand .fi-logo {
+  height: 44px !important;
+  max-height: 48px !important;
+  margin: 0 !important;
+}
+
+/* ==========================================================================
+   17. PANTALLA DE LOGIN: CANVAS EJECUTIVO ARQUITECTÓNICO & SPLIT-CARD NUVEX
+   ========================================================================== */
+.fi-simple-layout.nuvex-split-login-canvas {
+  min-height: 100vh !important;
+  background-color: #080D18 !important;
+  background-image: 
+    radial-gradient(circle at 14% 18%, rgba(0, 201, 117, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 86% 82%, rgba(13, 148, 136, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.4) 0%, transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2.5rem 1.25rem !important;
+  position: relative !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* Capa de Profundidad Vectorial Arquitectónica */
+.nuvex-bg-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.nuvex-bg-contour-svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+.nuvex-glow-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(130px);
+  pointer-events: none;
+}
+
+.nuvex-glow-top-left {
+  top: -120px;
+  left: -120px;
+  width: 480px;
+  height: 480px;
+  background: rgba(0, 201, 117, 0.18);
+}
+
+.nuvex-glow-bottom-right {
+  bottom: -120px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  background: rgba(13, 148, 136, 0.20);
+}
+
+/* Contenedor Exterior de la Tarjeta */
+.nuvex-split-outer-container {
+  width: 100% !important;
+  max-width: 1060px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+/* Tarjeta Principal Dividida en 2 Columnas */
+.nuvex-split-card {
+  width: 100% !important;
+  background: #FFFFFF !important;
+  border-radius: 32px !important;
+  box-shadow: 
+    0 35px 80px -15px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden !important;
+  display: grid !important;
+  grid-template-columns: 1.08fr 1fr !important;
+  min-height: 610px !important;
+  position: relative !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.nuvex-split-card:hover {
+  box-shadow: 
+    0 40px 90px -15px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.20) !important;
+}
+
+/* COLUMNA IZQUIERDA: Panel Visual Ejecutivo */
+.nuvex-split-visual-panel {
+  position: relative !important;
+  background-color: #0F172A !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: 38px 36px !important;
+  min-height: 420px !important;
+  box-sizing: border-box !important;
+}
+
+.nuvex-visual-image-wrapper {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1 !important;
+}
+
+.nuvex-visual-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  opacity: 0.35 !important;
+  filter: saturate(120%) contrast(110%) !important;
+  transition: transform 12s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.nuvex-split-card:hover .nuvex-visual-img {
+  transform: scale(1.05) !important;
+}
+
+.nuvex-visual-dark-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+  backdrop-filter: blur(2px) !important;
+}
+
+/* Contenido Ejecutivo Izquierdo */
+.nuvex-visual-content {
+  position: relative !important;
+  z-index: 5 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  gap: 20px !important;
+}
+
+.nuvex-visual-badge-top {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 5px 13px !important;
+  border-radius: 9999px !important;
+  background: rgba(0, 201, 117, 0.12) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  align-self: flex-start !important;
+}
+
+.nuvex-visual-dot-pulse {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 9999px !important;
+  background: #10B981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35) !important;
+}
+
+.nuvex-visual-title {
+  color: #FFFFFF !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+  margin: 12px 0 8px 0 !important;
+}
+
+.nuvex-visual-subtitle {
+  color: #94A3B8 !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  font-weight: 500 !important;
+  margin: 0 0 18px 0 !important;
+}
+
+/* Chips de Características de Confianza */
+.nuvex-visual-features {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+
+.nuvex-vf-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.nuvex-vf-icon {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  background: rgba(0, 201, 117, 0.12) !important;
+  color: #34D399 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.nuvex-vf-icon svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+}
+
+.nuvex-vf-text {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.nuvex-vf-text strong {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #F8FAFC !important;
+}
+
+.nuvex-vf-text span {
+  font-size: 11px !important;
+  color: #94A3B8 !important;
+  line-height: 1.4 !important;
+}
+
+/* Pill de Estado Inferior */
+.nuvex-visual-status-pill {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(15, 23, 42, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(12px) !important;
+  font-size: 11.5px !important;
+  color: #94A3B8 !important;
+  margin-top: 10px !important;
+}
+
+.nuvex-vsp-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: #E2E8F0 !important;
+  font-weight: 600 !important;
+}
+
+.nuvex-vsp-dot {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 9999px !important;
+  background: #10B981 !important;
+}
+
+.nuvex-vsp-version {
+  font-family: monospace !important;
+  font-size: 11px !important;
+  color: #34D399 !important;
+}
+
+/* COLUMNA DERECHA: Formulario Minimalista Blanco */
+.nuvex-split-form-panel {
+  background: #FFFFFF !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 48px 46px !important;
+  box-sizing: border-box !important;
+}
+
+/* Reset del fi-simple-main */
+.nuvex-split-form-panel .fi-simple-main {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Header del Formulario */
+.fi-simple-header .fi-logo,
+header.fi-simple-header a {
+  display: flex !important;
+  justify-content: flex-start !important;
+  margin-bottom: 16px !important;
+}
+
+.fi-simple-header img {
+  height: 48px !important;
+  max-height: 52px !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+.fi-simple-header-heading,
+header.fi-simple-header h1 {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  font-size: 1.65rem !important;
+  letter-spacing: -0.025em !important;
+  text-align: left !important;
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.fi-simple-header-subheading,
+header.fi-simple-header p {
+  color: #64748b !important;
+  text-align: left !important;
+  font-size: 0.88rem !important;
+  margin-bottom: 22px !important;
+}
+
+/* Inputs y Labels */
+.fi-simple-main label,
+.fi-simple-main .fi-fo-field-wrp-label {
+  color: #334155 !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+}
+
+.fi-simple-main input[type="text"],
+.fi-simple-main input[type="email"],
+.fi-simple-main input[type="password"] {
+  background-color: #F8FAFC !important;
+  color: #0f172a !important;
+  border: 1.5px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.2s ease !important;
+}
+
+.fi-simple-main input[type="text"]::placeholder,
+.fi-simple-main input[type="email"]::placeholder,
+.fi-simple-main input[type="password"]::placeholder {
+  color: #94a3b8 !important;
+}
+
+.fi-simple-main input[type="text"]:focus,
+.fi-simple-main input[type="email"]:focus,
+.fi-simple-main input[type="password"]:focus {
+  background-color: #FFFFFF !important;
+  border-color: #00C975 !important;
+  box-shadow: 0 0 0 3px rgba(0, 201, 117, 0.15) !important;
+  outline: none !important;
+}
+
+/* Checkbox Recordarme & Links */
+.fi-simple-main .fi-checkbox-input,
+.fi-simple-main input[type="checkbox"] {
+  accent-color: #00C975 !important;
+  border-radius: 4px !important;
+}
+
+.fi-simple-main a {
+  color: #00C975 !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  transition: color 0.15s ease !important;
+}
+
+.fi-simple-main a:hover {
+  color: #00B066 !important;
+  text-decoration: underline !important;
+}
+
+/* Botón Entrar (Estilo Nuvex Esmeralda Sólido Oficial) */
+.fi-simple-main button[type="submit"],
+.fi-simple-main .fi-btn-color-primary {
+  background: #00C975 !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  border-radius: 9999px !important;
+  padding: 13px 24px !important;
+  box-shadow: 0 4px 14px rgba(0, 201, 117, 0.28) !important;
+  border: none !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-top: 14px !important;
+  transition: all 0.2s ease !important;
+}
+
+.fi-simple-main button[type="submit"]:hover,
+.fi-simple-main .fi-btn-color-primary:hover {
+  background: #00B066 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 18px rgba(0, 201, 117, 0.38) !important;
+}
+
+.fi-simple-main button[type="submit"]:active,
+.fi-simple-main .fi-btn-color-primary:active {
+  transform: translateY(0) !important;
+}
+
+.nuvex-login-form-foot {
+  margin-top: 24px;
+}
+
+.nuvex-lff-divider {
+  width: 100%;
+  height: 1px;
+  background-color: #F1F5F9;
+  margin-bottom: 14px;
+}
+
+.nuvex-lff-text {
+  font-size: 11px;
+  color: #94A3B8;
+  margin: 0;
+  text-align: center;
+}
+
+/* Responsividad Móvil */
+@media (max-width: 860px) {
+  .nuvex-split-card {
+    grid-template-columns: 1fr !important;
+    max-width: 480px !important;
+    border-radius: 28px !important;
+    min-height: auto !important;
+  }
+  .nuvex-split-visual-panel {
+    display: none !important;
+  }
+  .nuvex-split-form-panel {
+    padding: 38px 28px !important;
+  }
+  .fi-simple-header .fi-logo,
+  header.fi-simple-header a {
+    justify-content: center !important;
+  }
+  .fi-simple-header-heading,
+  header.fi-simple-header h1,
+  .fi-simple-header-subheading,
+  header.fi-simple-header p {
+    text-align: center !important;
+  }
+}
+
+
+/* ==========================================================================
+   NUVEX TENANTS CARD GRID & SUPERADMIN SAAS DASHBOARD (SCOPED STYLES)
+   ========================================================================== */
+.fi-ta-content-header,
+.fi-ta-sort,
+.fi-ta-page-checkbox {
+  display: none !important;
+}
+
+.nuvex-tenants-wrapper {
+  width: 100%;
+  padding: 12px 4px 24px 4px;
+  box-sizing: border-box;
+}
+
+.nuvex-tenants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 22px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .nuvex-tenants-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.nuvex-tenant-card {
+  background: #FFFFFF;
+  border-radius: 24px;
+  border: 1px solid #EFEAE6;
+  padding: 22px 24px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.nuvex-tenant-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -6px rgba(0, 0, 0, 0.07), 0 10px 14px -5px rgba(0, 0, 0, 0.03);
+  border-color: #A7F3D0;
+}
+
+.nuvex-tenant-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.nuvex-tenant-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.nuvex-tenant-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #1E293B;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.nuvex-tenant-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nuvex-tenant-meta {
+  min-width: 0;
+}
+
+.nuvex-tenant-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #1E293B;
+  margin: 0;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nuvex-tenant-subtitle {
+  font-size: 11.5px;
+  color: #64748B;
+  font-weight: 500;
+  margin: 3px 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nuvex-pill-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+  white-space: nowrap;
+}
+
+.nuvex-dot-active {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #10B981;
+}
+
+.nuvex-pill-paused {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #FFF1F2;
+  color: #BE123C;
+  border: 1px solid #FECDD3;
+  white-space: nowrap;
+}
+
+.nuvex-dot-paused {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #F43F5E;
+}
+
+.nuvex-tenant-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #F8FAFC;
+  border: 1px solid #EDF2F7;
+}
+
+.nuvex-metric-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nuvex-metric-label {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #94A3B8;
+  letter-spacing: 0.04em;
+}
+
+.nuvex-metric-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+.nuvex-val-highlight {
+  color: #047857;
+}
+
+.nuvex-val-slug {
+  font-family: monospace;
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.nuvex-tenant-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748B;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+
+.nuvex-info-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nuvex-info-item svg {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  max-width: 14px !important;
+  max-height: 14px !important;
+  color: #94A3B8;
+  flex-shrink: 0;
+}
+
+.nuvex-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nuvex-tenant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.nuvex-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nuvex-btn-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.nuvex-btn-wa:hover {
+  background: #D1FAE5;
+  transform: translateY(-1px);
+}
+
+.nuvex-btn-wa svg {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  max-width: 14px !important;
+  max-height: 14px !important;
+  fill: currentColor;
+}
+
+.nuvex-btn-web {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #FFFFFF;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.nuvex-btn-web:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+}
+
+.nuvex-btn-web svg {
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  min-height: 13px !important;
+  max-width: 13px !important;
+  max-height: 13px !important;
+}
+
+.nuvex-btn-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #00C975 !important;
+  color: #FFFFFF !important;
+  border: none;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 201, 117, 0.25);
+  transition: all 0.2s;
+}
+
+.nuvex-btn-edit:hover {
+  background: #00B066 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 201, 117, 0.35);
+}
+
+.nuvex-btn-edit svg {
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  min-height: 13px !important;
+  max-width: 13px !important;
+  max-height: 13px !important;
+}
+
+/* ==========================================================================
+   NUVEX SUPERADMIN SAAS DASHBOARD — GLOBAL & SCOPED RULES
+   ========================================================================== */
+.fi-page:has(.nuvex-sa-dashboard) > .fi-header,
+.fi-page:has(.nuvex-dashboard-wrapper) > .fi-header,
+.fi-dashboard-page .fi-header,
+body:has(.nuvex-sa-dashboard) .fi-header,
+body:has(.nuvex-dashboard-wrapper) .fi-header {
+  display: none !important;
+}
+
+.fi-wi-widget:has(.nuvex-sa-dashboard),
+.fi-wi-widget:has(.nuvex-dashboard-wrapper) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.fi-widgets:has(.nuvex-sa-dashboard),
+.fi-widgets:has(.nuvex-dashboard-wrapper) {
+  gap: 0 !important;
+}
+
+.nuvex-sa-dashboard {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nuvex-sa-banner {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 24px 28px;
+  border: 1px solid #EFEAE6;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .nuvex-sa-banner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.nuvex-sa-badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: #E6F7F2;
+  color: #0D9488;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid #A7F3D0;
+  margin-bottom: 8px;
+}
+
+.nuvex-sa-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #00C975;
+  flex-shrink: 0;
+}
+
+.nuvex-sa-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #1E293B;
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .nuvex-sa-title {
+    font-size: 28px;
+  }
+}
+
+.nuvex-sa-subtitle {
+  font-size: 13px;
+  color: #64748B;
+  margin: 5px 0 0 0;
+  font-weight: 500;
+}
+
+.nuvex-sa-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nuvex-sa-server-time {
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.nuvex-sa-dot-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #10B981;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
+.nuvex-sa-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 9999px;
+  background: #00C975 !important;
+  color: #FFFFFF !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 4px 14px rgba(0, 201, 117, 0.28);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nuvex-sa-btn-primary:hover {
+  background: #00B066 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 201, 117, 0.38);
+}
+
+.nuvex-sa-btn-primary svg {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+}
+
+.nuvex-sa-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 18px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .nuvex-sa-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .nuvex-sa-kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.nuvex-sa-kpi-card {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 22px 24px;
+  border: 1px solid #EFEAE6;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.nuvex-sa-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.06);
+  border-color: #A7F3D0;
+}
+
+.nuvex-sa-kpi-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.nuvex-sa-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+
+.nuvex-sa-kpi-value {
+  font-size: 27px;
+  font-weight: 800;
+  color: #1E293B;
+  margin-top: 4px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.nuvex-val-money {
+  font-size: 23px;
+}
+
+.nuvex-sa-kpi-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nuvex-sa-kpi-badge svg {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+}
+
+.badge-emerald { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+.badge-cyan    { background: #ECFEFF; color: #0891B2; border: 1px solid #A5F3FC; }
+.badge-amber   { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.badge-violet  { background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; }
+
+.nuvex-sa-kpi-foot {
+  padding-top: 12px;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.nuvex-sa-kpi-sub {
+  color: #64748B;
+  font-weight: 500;
+}
+
+.nuvex-sa-tag-emerald { font-weight: 700; color: #047857; background: #ECFDF5; padding: 2px 8px; border-radius: 9999px; }
+.nuvex-sa-tag-cyan    { font-weight: 700; color: #0891B2; background: #ECFEFF; padding: 2px 8px; border-radius: 9999px; }
+.nuvex-sa-tag-amber   { font-weight: 700; color: #B45309; background: #FFFBEB; padding: 2px 8px; border-radius: 9999px; }
+.nuvex-sa-tag-violet  { font-weight: 700; color: #6D28D9; background: #F5F3FF; padding: 2px 8px; border-radius: 9999px; }
+
+.nuvex-sa-mid-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  .nuvex-sa-mid-grid {
+    grid-template-columns: 1fr 1.8fr;
+  }
+}
+
+.nuvex-sa-health-card {
+  background: #1E293B;
+  color: #FFFFFF;
+  border-radius: 24px;
+  padding: 26px 28px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+.nuvex-sa-health-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.nuvex-sa-health-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #34D399;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nuvex-sa-dot-emerald {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #34D399;
+  flex-shrink: 0;
+}
+
+.nuvex-sa-version {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #0F172A;
+  color: #94A3B8;
+  font-family: monospace;
+}
+
+.nuvex-sa-health-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0 0 8px 0;
+}
+
+.nuvex-sa-health-desc {
+  font-size: 12px;
+  color: #94A3B8;
+  line-height: 1.5;
+  margin: 0 0 20px 0;
+}
+
+.nuvex-sa-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nuvex-sa-service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nuvex-sa-srv-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nuvex-sa-srv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.nuvex-sa-srv-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #E2E8F0;
+}
+
+.nuvex-sa-srv-val {
+  font-size: 11px;
+  font-family: monospace;
+  color: #94A3B8;
+}
+
+.nuvex-sa-health-foot {
+  padding-top: 18px;
+  margin-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+.nuvex-sa-bold {
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.nuvex-sa-tenants-box {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 24px 28px;
+  border: 1px solid #EFEAE6;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.nuvex-sa-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.nuvex-sa-box-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1E293B;
+  margin: 0;
+}
+
+.nuvex-sa-box-subtitle {
+  font-size: 12px;
+  color: #64748B;
+  margin: 3px 0 0 0;
+}
+
+.nuvex-sa-link-all {
+  font-size: 12px;
+  font-weight: 700;
+  color: #00C975;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.nuvex-sa-link-all:hover {
+  color: #00B066;
+}
+
+.nuvex-sa-link-all svg {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+}
+
+.nuvex-sa-tenants-subgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .nuvex-sa-tenants-subgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.nuvex-sa-mini-card {
+  border-radius: 18px;
+  padding: 16px;
+  border: 1px solid #EFEAE6;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.nuvex-sa-mini-card:hover {
+  background: #FFFFFF;
+  border-color: #A7F3D0;
+  box-shadow: 0 6px 18px -4px rgba(0,0,0,0.05);
+}
+
+.nuvex-sa-mc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.nuvex-sa-mc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nuvex-sa-mc-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #1E293B;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.nuvex-sa-mc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nuvex-sa-mc-meta {
+  min-width: 0;
+}
+
+.nuvex-sa-mc-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nuvex-sa-mc-city {
+  font-size: 11px;
+  color: #64748B;
+  margin: 2px 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nuvex-sa-mc-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #EDF2F7;
+}
+
+.nuvex-sa-mc-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nuvex-sa-chip-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94A3B8;
+  letter-spacing: 0.04em;
+}
+
+.nuvex-sa-chip-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+.nuvex-sa-mc-foot {
+  padding-top: 10px;
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.nuvex-sa-mc-slug {
+  font-family: monospace;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nuvex-sa-mc-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nuvex-sa-box-foot {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+.nuvex-sa-recent-box {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 24px 28px;
+  border: 1px solid #EFEAE6;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.035), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nuvex-sa-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+.nuvex-sa-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  text-align: left;
+}
+
+.nuvex-sa-table th {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94A3B8;
+  padding: 10px 14px;
+  border-bottom: 1px solid #E2E8F0;
+  white-space: nowrap;
+}
+
+.nuvex-sa-table td {
+  padding: 14px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.nuvex-sa-table tr:last-child td {
+  border-bottom: none;
+}
+
+.nuvex-sa-table tr:hover td {
+  background-color: #F8FAFC;
+}
+
+.nuvex-sa-cell-salon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nuvex-sa-mini-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #1E293B;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nuvex-sa-salon-name {
+  font-weight: 700;
+  color: #1E293B;
+}
+
+.nuvex-sa-cell-client {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nuvex-sa-client-name {
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.nuvex-sa-client-phone {
+  font-size: 11px;
+  color: #64748B;
+}
+
+.nuvex-sa-service-name {
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.nuvex-sa-price-val {
+  font-weight: 700;
+  color: #047857;
+  font-size: 12.5px;
+}
+
+.nuvex-sa-date-val {
+  font-size: 11.5px;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.nuvex-sa-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .nuvex-sa-shortcuts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .nuvex-sa-shortcuts-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.nuvex-sa-shortcut {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 16px 18px;
+  border: 1px solid #EFEAE6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.nuvex-sa-shortcut:hover {
+  border-color: #A7F3D0;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04);
+  transform: translateY(-1px);
+}
+
+.nuvex-sa-sc-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nuvex-sa-sc-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+}
+
+.nuvex-sa-sc-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E293B;
+  display: block;
+}
+
+.nuvex-sa-sc-sub {
+  font-size: 11px;
+  color: #64748B;
+  display: block;
+  margin-top: 1px;
+}
+
+.nuvex-sa-empty {
+  padding: 24px;
+  text-align: center;
+  color: #94A3B8;
+  font-size: 12.5px;
+}
+

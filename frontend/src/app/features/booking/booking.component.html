@@ -1,0 +1,1263 @@
+<div class="studio-canvas font-sans antialiased text-[#0F172A] min-h-screen pb-36 sm:pb-32 lg:pb-28 selection:bg-[#E0F2FE] selection:text-[#0284C7]">
+
+  <!-- ========================================================================= -->
+  <!-- TOP NAVIGATION BAR (LUXURY ATELIER HEADER)                                 -->
+  <!-- ========================================================================= -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo & Studio Identity -->
+      <div class="flex items-center gap-3 cursor-pointer group min-w-0" (click)="resetBooking()">
+        <img [src]="salonProfile()?.logo_url || salonProfile()?.logo_path || '/assets/brand/logo-nitido-dark.jpg'" 
+             [alt]="salonProfile()?.display_name || 'NÍTIDO'" 
+             class="h-10 sm:h-11 w-10 sm:w-11 rounded-xl object-cover shrink-0 shadow-2xs transition-transform group-hover:scale-[1.03]"
+             (error)="$any($event.target).style.display='none'; logoFallback.style.display='flex'" />
+        
+        <!-- Fallback if image asset is pending -->
+        <div #logoFallback style="display:none;" class="items-center gap-2 shrink-0">
+          <div class="w-10 h-10 rounded-2xl bg-[#0F172A] flex items-center justify-center text-[#38BDF8] font-black text-sm shadow-xs">
+            N
+          </div>
+          <span class="font-bold text-base text-[#0F172A]">{{ salonProfile()?.display_name || 'NÍTIDO' }}</span>
+        </div>
+
+        <div class="border-l border-slate-200 pl-3 hidden sm:block">
+          <div class="flex items-center gap-2">
+            <span class="font-sans text-sm sm:text-base font-black tracking-tight text-[#0F172A] leading-none">
+              {{ salonProfile()?.display_name || salonProfile()?.name || 'NÍTIDO' }}
+            </span>
+          </div>
+          <span class="text-[10px] text-[#0284C7] font-bold tracking-wider uppercase block mt-0.5">
+            {{ salonProfile()?.business_type || 'LAVADO Y DESINFECCIÓN DE CASCOS' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Top Right Actions -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button (click)="openLookupModal()" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-[#F0F9FF] hover:text-[#0284C7] hover:border-[#BAE6FD] transition-colors shadow-2xs cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <span class="inline">Consultar Reserva</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN WORKFLOW CONTAINER                                                    -->
+  <!-- ========================================================================= -->
+  <main [ngClass]="currentStep() === 1 ? 'max-w-7xl 2xl:max-w-[1536px]' : 'max-w-4xl'" class="mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-28 sm:pb-32 transition-all duration-300">
+    
+    <!-- Hero / Presentation Banner -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F0F9FF] text-[#0284C7] text-[11px] font-bold uppercase tracking-widest mb-3 border border-[#BAE6FD] shadow-2xs">
+        <span>AGENDA EN LÍNEA · CONFIRMACIÓN INMEDIATA</span>
+      </div>
+      <h1 class="font-sans text-3xl sm:text-4xl lg:text-5xl font-black text-[#0F172A] tracking-tight leading-tight">
+        Agenda el lavado de tu <span class="text-[#0284C7]">casco</span>
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-xl mx-auto leading-relaxed">
+        {{ salonProfile()?.specialties || 'Sé imparable, con tu casco como nuevo. Desarme completo, lavado profundo y desinfección a vapor.' }}
+      </p>
+    </div>
+
+    <!-- Stepper Navigation (4 Steps with Connected Progress Bar - Flat Solid Colors) -->
+    <div class="flex items-center justify-between mb-8 px-4 sm:px-12 relative max-w-2xl mx-auto">
+      <div class="absolute left-10 right-10 top-1/2 -translate-y-1/2 h-1 bg-[#E2E8F0] -z-0"></div>
+      <div class="absolute left-10 top-1/2 -translate-y-1/2 h-1 bg-[#0284C7] -z-0 transition-all duration-300"
+           [style.width.%]="((currentStep() > 4 ? 4 : currentStep()) - 1) / 3 * 100"></div>
+
+      <!-- Step 1 Indicator -->
+      <button type="button" 
+              (click)="currentStep() > 1 ? goToStep(1) : null" 
+              [disabled]="currentStep() <= 1"
+              class="relative z-10 flex flex-col items-center gap-1.5 group focus:outline-none"
+              [ngClass]="currentStep() > 1 ? 'cursor-pointer' : 'cursor-default'">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-200"
+             [ngClass]="currentStep() >= 1 ? 'bg-[#0284C7] text-white shadow-xs ring-4 ring-[#F0F9FF]' : 'bg-white text-stone-400 border border-[#E2E8F0]'">
+          <svg *ngIf="currentStep() > 1" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span *ngIf="currentStep() <= 1">1</span>
+        </div>
+        <span class="text-[11px] font-bold tracking-wide" [ngClass]="currentStep() >= 1 ? 'text-[#0F172A] font-extrabold' : 'text-stone-400'">Servicio</span>
+      </button>
+
+      <!-- Step 2 Indicator -->
+      <button type="button" 
+              (click)="currentStep() > 2 ? goToStep(2) : null" 
+              [disabled]="currentStep() <= 2"
+              class="relative z-10 flex flex-col items-center gap-1.5 group focus:outline-none"
+              [ngClass]="currentStep() > 2 ? 'cursor-pointer' : 'cursor-default'">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-200"
+             [ngClass]="currentStep() >= 2 ? 'bg-[#0284C7] text-white shadow-xs ring-4 ring-[#F0F9FF]' : 'bg-white text-stone-400 border border-[#E2E8F0]'">
+          <svg *ngIf="currentStep() > 2" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span *ngIf="currentStep() <= 2">2</span>
+        </div>
+        <span class="text-[11px] font-bold tracking-wide" [ngClass]="currentStep() >= 2 ? 'text-[#0F172A] font-extrabold' : 'text-stone-400'">Horario</span>
+      </button>
+
+      <!-- Step 3 Indicator -->
+      <button type="button" 
+              (click)="currentStep() > 3 ? goToStep(3) : null" 
+              [disabled]="currentStep() <= 3"
+              class="relative z-10 flex flex-col items-center gap-1.5 group focus:outline-none"
+              [ngClass]="currentStep() > 3 ? 'cursor-pointer' : 'cursor-default'">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-200"
+             [ngClass]="currentStep() >= 3 ? 'bg-[#0284C7] text-white shadow-xs ring-4 ring-[#F0F9FF]' : 'bg-white text-stone-400 border border-[#E2E8F0]'">
+          <svg *ngIf="currentStep() > 3" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span *ngIf="currentStep() <= 3">3</span>
+        </div>
+        <span class="text-[11px] font-bold tracking-wide" [ngClass]="currentStep() >= 3 ? 'text-[#0F172A] font-extrabold' : 'text-stone-400'">Tus Datos</span>
+      </button>
+
+      <!-- Step 4 Indicator -->
+      <button type="button" 
+              (click)="currentStep() > 4 ? goToStep(4) : null" 
+              [disabled]="currentStep() <= 4"
+              class="relative z-10 flex flex-col items-center gap-1.5 group focus:outline-none"
+              [ngClass]="currentStep() > 4 ? 'cursor-pointer' : 'cursor-default'">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-200"
+             [ngClass]="currentStep() >= 4 ? 'bg-[#0284C7] text-white shadow-xs ring-4 ring-[#F0F9FF]' : 'bg-white text-stone-400 border border-[#E2E8F0]'">
+          <svg *ngIf="currentStep() > 4" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span *ngIf="currentStep() <= 4">4</span>
+        </div>
+        <span class="text-[11px] font-bold tracking-wide" [ngClass]="currentStep() >= 4 ? 'text-[#0F172A] font-extrabold' : 'text-stone-400'">{{ !isDepositRequired() ? 'Confirmar' : 'Abono' }}</span>
+      </button>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 1: SELECT SERVICE (LUXURY ATELIER CARDS GRID)                         -->
+    <!-- ========================================================================= -->
+    <div *ngIf="currentStep() === 1" class="animate-fade-in">
+      
+      <!-- Filter & Search Controls -->
+      <div class="mb-6 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-[#0F172A] tracking-tight">1. Selecciona tu Tratamiento</h2>
+          
+          <!-- Search Input -->
+          <div class="relative w-full sm:w-80">
+            <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" 
+                   [value]="searchQuery()"
+                   (input)="searchQuery.set($any($event.target).value)" 
+                   placeholder="Buscar tratamiento..."
+                   class="w-full pl-9 pr-3.5 py-2 rounded-full border border-[#E2E8F0] text-xs focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7] bg-white shadow-xs font-medium text-[#0F172A]">
+          </div>
+        </div>
+
+        <!-- Category Pills (Flat Solid Colors) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar scroll-smooth">
+          <button type="button" 
+                  *ngFor="let cat of categories"
+                  (click)="selectedCategory.set(cat.key)"
+                  class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
+                  [ngClass]="selectedCategory() === cat.key ? (cat.key === 'ALL' ? 'bg-[#0F172A] text-white shadow-xs' : 'bg-[#0284C7] text-white shadow-xs') : 'bg-white text-stone-700 border border-[#E2E8F0] hover:bg-[#F0F9FF] hover:text-[#0284C7]'">
+            {{ cat.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading()" class="py-16 text-center">
+        <div class="w-10 h-10 border-3 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-xs text-stone-500 font-medium">Cargando catálogo de tratamientos exclusivos...</p>
+      </div>
+
+      <!-- Modern Beauty Cards Grid (Flat Solid Colors - NO Gradients) -->
+      <div *ngIf="!isLoading()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-[1150px]:grid-cols-4 2xl:grid-cols-4 gap-6">
+        <div *ngFor="let service of filteredServices()"
+             (click)="selectService(service)"
+             class="group rounded-3xl border transition-all duration-300 cursor-pointer bg-white overflow-hidden flex flex-col justify-between h-full hover:shadow-lg hover:-translate-y-1 relative"
+             [ngClass]="selectedService()?.id === service.id ? 'border-[#0284C7] ring-2 ring-[#0284C7]/20 shadow-md bg-[#FAF5F6]' : 'border-[#E2E8F0] hover:border-[#BAE6FD]'">
+          
+          <!-- Selected Ribbon Badge -->
+          <div *ngIf="selectedService()?.id === service.id" class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-[#0284C7] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>Elegido</span>
+          </div>
+
+          <div>
+            <!-- Image with Overlay & Floating Badges (Flat Solid Background) -->
+            <div class="relative h-48 sm:h-52 w-full overflow-hidden bg-[#FAF2F4]">
+              <img [src]="getServiceImage(service)" [alt]="service.name"
+                   (error)="onServiceImageError($event, service)"
+                   class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out">
+              <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+
+              <!-- Category Pill (Top Left) -->
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#0F172A] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
+                {{ getCategoryLabel(service.category || 'FACIAL') }}
+              </span>
+
+              <!-- Favorite / Featured Badge (Top Right) -->
+              <span *ngIf="(service.is_favorite || service.featured) && selectedService()?.id !== service.id" 
+                    class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-[10px] font-extrabold uppercase tracking-wider shadow-xs flex items-center gap-1 z-10">
+                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <span>Favorito</span>
+              </span>
+
+              <!-- Duration Badge (Bottom Left) -->
+              <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow-2xs">
+                <svg class="w-3 h-3 text-rose-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>{{ service.duration_minutes }} min</span>
+              </span>
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-[#0F172A] text-base leading-snug group-hover:text-[#0284C7] transition-colors line-clamp-2">
+                  {{ service.name }}
+                </h3>
+                <p class="text-xs text-stone-500 mt-2 line-clamp-2 leading-relaxed">
+                  {{ service.description }}
+                </p>
+              </div>
+
+              <!-- Required Deposit Badge -->
+              <div class="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs gap-1">
+                <div class="flex items-center gap-1 text-[#0284C7] font-bold text-[11px] sm:text-xs shrink-0">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                  <span>Abono: ${{ formatPrice(service.deposit_amount) }}</span>
+                </div>
+                <span class="text-stone-400 font-medium text-[10px] sm:text-[11px] truncate">
+                  Saldo: ${{ formatPrice((service.price || service.base_price || 0) - (service.deposit_amount || 0)) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price & CTA Footer -->
+          <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 flex items-center justify-between gap-2 mt-3">
+            <div>
+              <span class="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">Precio Total</span>
+              <span class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
+                ${{ formatPrice(service.price || service.base_price) }}
+              </span>
+            </div>
+
+            <button type="button"
+                    class="px-4 sm:px-5 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+                    [ngClass]="selectedService()?.id === service.id ? 'bg-[#0284C7] text-white shadow-xs' : 'bg-[#F0F9FF] text-[#0284C7] hover:bg-[#0284C7] hover:text-white'">
+              <span>{{ selectedService()?.id === service.id ? 'Continuar' : 'Agendar Cita' }}</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoading() && filteredServices().length === 0" class="text-center py-16 bg-white rounded-3xl border border-[#E2E8F0] p-8">
+        <p class="text-sm text-stone-500">No se encontraron servicios en esta categoría o búsqueda.</p>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 2: SELECT DATE & IMMEDIATE SINGLE SLOT                               -->
+    <!-- ========================================================================= -->
+    <div *ngIf="currentStep() === 2 && selectedService()" class="animate-fade-in">
+      
+      <!-- Header Row -->
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-[#0F172A] tracking-tight">2. Selecciona Fecha</h2>
+          <p class="text-xs text-[#0284C7] font-semibold mt-0.5">
+            Servicio: {{ selectedService()?.name }}
+          </p>
+        </div>
+        <button type="button" (click)="goToStep(1)" class="text-xs font-bold text-[#0284C7] hover:text-[#0369A1] flex items-center gap-1 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          <span>Cambiar servicio</span>
+        </button>
+      </div>
+
+      <!-- Date Picker Pills Carousel -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2.5">
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider">DÍA DE TU CITA</label>
+          <div class="flex items-center gap-2">
+            <!-- Selector nativo de calendario discreto -->
+            <div class="relative inline-flex">
+              <button type="button"
+                      (click)="openCalendarPicker(nativeDatePicker)"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-white hover:border-[#0284C7] hover:text-[#0284C7] text-[11px] font-semibold text-stone-600 transition-all cursor-pointer shadow-xs active:scale-95">
+                <svg class="w-3.5 h-3.5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Elegir en calendario</span>
+              </button>
+              <input #nativeDatePicker
+                     type="date"
+                     [min]="minDate()"
+                     [max]="maxDate()"
+                     [value]="selectedDate()"
+                     (change)="onDateChange($event)"
+                     class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+            </div>
+
+            <!-- Flechas de navegación para desktop y móvil -->
+            <div class="flex items-center gap-1">
+              <button type="button"
+                      (click)="scrollDays('left')"
+                      aria-label="Ver días anteriores"
+                      class="w-7 h-7 rounded-full border border-[#E2E8F0] bg-white hover:bg-[#F0F9FF] active:bg-[#E0F2FE] flex items-center justify-center text-stone-600 transition-colors shadow-2xs cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button type="button"
+                      (click)="scrollDays('right')"
+                      aria-label="Ver días siguientes"
+                      class="w-7 h-7 rounded-full border border-[#E2E8F0] bg-white hover:bg-[#F0F9FF] active:bg-[#E0F2FE] flex items-center justify-center text-stone-600 transition-colors shadow-2xs cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="days-carousel-container" class="flex items-center gap-2.5 overflow-x-auto pb-2.5 no-scrollbar scroll-smooth">
+          <button type="button"
+                  *ngFor="let day of availableDays()"
+                  [id]="'day-pill-' + day.date"
+                  (click)="day.is_available ? selectDate(day.date) : null"
+                  [disabled]="!day.is_available"
+                  class="shrink-0 w-24 py-2.5 px-2 rounded-2xl border text-center transition-all duration-200"
+                  [ngClass]="selectedDate() === day.date
+                    ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-xs ring-2 ring-[#0284C7]/20 cursor-pointer'
+                    : (day.is_available ? 'border-[#E2E8F0] bg-white hover:border-[#BAE6FD] text-slate-800 shadow-2xs cursor-pointer' : 'opacity-45 bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed')">
+            <span class="block text-[11px] font-bold uppercase tracking-wider">{{ day.day_short }}</span>
+            <span class="block text-xl font-bold leading-tight my-0.5">{{ day.day_number }}</span>
+            <span class="block text-[10px] font-bold uppercase tracking-wider -mt-0.5"
+                  [ngClass]="selectedDate() === day.date ? 'text-sky-100' : 'text-slate-400'">
+              {{ day.month_short }}
+            </span>
+            <span class="block text-[10px] font-bold mt-1 truncate"
+                  [ngClass]="selectedDate() === day.date
+                    ? 'text-white'
+                    : (day.is_available
+                        ? (day.remaining_spots === 1 ? 'text-amber-600' : 'text-emerald-600')
+                        : (day.is_open ? 'text-rose-500' : 'text-slate-400'))">
+              {{ day.status_label || (day.is_available ? 'Disponible' : 'Cerrado') }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Resumen de Fecha Seleccionada (sin selección de horario: se coordina por WhatsApp) -->
+      <div>
+        <div *ngIf="loadingDates()" class="text-center py-8">
+          <div class="w-8 h-8 border-3 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+          <p class="text-xs text-slate-500 font-medium">Consultando fechas y cupos disponibles...</p>
+        </div>
+
+        <div *ngIf="!loadingDates() && selectedDateInfo() && selectedDateInfo()!.is_available"
+             class="p-5 sm:p-6 rounded-3xl bg-[#F0F9FF] border border-[#BAE6FD] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white text-[#0284C7] border border-[#BAE6FD] text-[10px] font-extrabold uppercase tracking-wider mb-2">
+              Fecha seleccionada para recoger tu casco
+            </span>
+            <h3 class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight">
+              {{ selectedDateInfo()!.day_short }} {{ selectedDateInfo()!.day_number }} de {{ selectedDateInfo()!.month_short }}
+            </h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed max-w-lg">
+              No necesitas elegir una hora exacta aquí: al confirmar tu reserva, coordinamos contigo por <strong>WhatsApp</strong> el horario de recogida y entrega de tu casco.
+            </p>
+          </div>
+
+          <div *ngIf="selectedDateInfo()!.remaining_spots !== null && selectedDateInfo()!.remaining_spots !== undefined"
+               class="shrink-0 px-4 py-2.5 rounded-2xl bg-white border border-emerald-200 text-center">
+            <span class="block text-xl font-black text-emerald-600 leading-none">{{ selectedDateInfo()!.remaining_spots }}</span>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">
+              {{ selectedDateInfo()!.remaining_spots === 1 ? 'Cupo disponible' : 'Cupos disponibles' }}
+            </span>
+          </div>
+        </div>
+
+        <div *ngIf="!loadingDates() && (!selectedDateInfo() || !selectedDateInfo()!.is_available)"
+             class="text-center py-8 px-4 rounded-3xl bg-[#F0F9FF] border border-[#BAE6FD]">
+          <h4 class="font-bold text-[#0F172A] text-base">No hay cupos disponibles para esta fecha</h4>
+          <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+            Selecciona otra fecha habilitada con cupos disponibles en el calendario superior.
+          </p>
+        </div>
+      </div>
+
+      <!-- Continue Button (Flat Solid Color) -->
+      <div class="mt-8 flex justify-end">
+        <button type="button"
+                (click)="goToStep(3)"
+                [disabled]="!isStep2Valid() || loadingDates()"
+                class="px-8 py-3.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-2 tracking-wide shadow-xs"
+                [ngClass]="isStep2Valid() && !loadingDates() ? 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-xs hover:scale-[1.02] cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'">
+          <span>Continuar a Mis Datos</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 3: CLIENT DETAILS (AUTO-FILL & PERSISTENT PROFILE)                   -->
+    <!-- ========================================================================= -->
+    <div *ngIf="currentStep() === 3 && selectedService()" class="animate-fade-in">
+      
+      <!-- Section Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-[#0F172A] tracking-tight">3. Tus Datos de Contacto</h2>
+          <p class="text-xs text-stone-500 font-medium mt-0.5">
+            Ingresa tus datos para apartar tu turno y enviarte la confirmación por WhatsApp.
+          </p>
+        </div>
+        <button type="button" (click)="goToStep(2)" class="text-xs font-bold text-[#0284C7] hover:text-[#0369A1] flex items-center gap-1.5 transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          <span>Cambiar horario</span>
+        </button>
+      </div>
+
+      <!-- Luxury Booking Summary Card (Flat Solid Color) -->
+      <div class="p-4 sm:p-5 rounded-3xl bg-[#FAF5F6] border border-[#BAE6FD] mb-6 shadow-xs relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <!-- Service & Schedule Info -->
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white text-[#0284C7] shrink-0 flex items-center justify-center shadow-xs border border-[#BAE6FD]">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-bold text-[#0F172A] text-base sm:text-lg leading-tight">{{ selectedService()?.name }}</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FAF2F4] text-[#0284C7] uppercase tracking-wider border border-[#BAE6FD]">
+                  {{ selectedService()?.duration_minutes }} min
+                </span>
+              </div>
+              
+              <!-- Formatted Spanish Date & Time -->
+              <div class="flex items-center gap-2 mt-1.5 text-xs text-stone-600 font-medium flex-wrap">
+                <span class="inline-flex items-center gap-1 font-semibold text-[#0F172A] bg-white px-2.5 py-1 rounded-lg border border-[#E2E8F0] shadow-2xs">
+                  <svg class="w-3.5 h-3.5 text-[#0284C7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <span>{{ formattedDateDisplay() }}</span>
+                </span>
+                <span class="inline-flex items-center gap-1 font-bold text-[#0F172A] bg-[#F0F9FF] px-2.5 py-1 rounded-lg border border-[#BAE6FD]">
+                  <svg class="w-3.5 h-3.5 text-[#0284C7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span>{{ selectedSlot() ? (formatTime12h(selectedSlot()?.start_time) + ' a ' + formatTime12h(selectedSlot()?.end_time)) : 'Horario a coordinar por WhatsApp' }}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Settlement Box -->
+          <div class="flex md:flex-col items-center md:items-end justify-between md:justify-center border-t md:border-t-0 md:border-l border-[#BAE6FD] pt-3 md:pt-0 md:pl-5">
+            <div class="text-left md:text-right">
+              <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">
+                {{ isRecurringClient() ? 'Modalidad de Pago' : 'Abono Requerido' }}
+              </span>
+              <span *ngIf="!isRecurringClient()" class="font-bold text-[#0F172A] text-lg sm:text-xl">
+                ${{ formatPrice(selectedService()?.deposit_amount) }} COP
+              </span>
+              <span *ngIf="isRecurringClient()" class="font-extrabold text-[#0284C7] text-base sm:text-lg inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-[#BAE6FD]">
+                ⭐ Sin Abono Requerido
+              </span>
+            </div>
+            <span class="text-[11px] text-stone-500 font-medium block mt-0.5">
+              <ng-container *ngIf="!isRecurringClient()">
+                Saldo en local: <strong class="text-stone-700">${{ formatPrice((selectedService()?.price || selectedService()?.base_price || 0) - (selectedService()?.deposit_amount || 0)) }} COP</strong>
+              </ng-container>
+              <ng-container *ngIf="isRecurringClient()">
+                Total en salón: <strong class="text-[#0F172A]">${{ formatPrice(selectedService()?.price || selectedService()?.base_price || 0) }} COP</strong>
+              </ng-container>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Details Form Card -->
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-xs">
+        <form [formGroup]="clientForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- 1. WhatsApp Celular (PRIMERO) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider">Celular WhatsApp *</label>
+                <span *ngIf="isCheckingClient()" class="text-[10px] text-[#0284C7] font-bold animate-pulse flex items-center gap-1">
+                  <svg class="animate-spin w-3 h-3 text-[#0284C7]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  Consultando...
+                </span>
+              </div>
+              <input type="tel" formControlName="phone" (input)="formatPhoneInput($event)" placeholder="Ej: 310 123 4567"
+                     class="w-full text-xs text-[#0F172A] border rounded-xl px-4 py-3 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]"
+                     [ngClass]="clientForm.get('phone')?.touched && clientForm.get('phone')?.invalid ? 'border-rose-400 bg-rose-50/20' : 'border-[#E2E8F0]'">
+              <span *ngIf="clientForm.get('phone')?.touched && clientForm.get('phone')?.invalid" class="text-[10px] text-rose-500 font-semibold mt-1 block">
+                Ingresa un número de 10 dígitos válido.
+              </span>
+            </div>
+
+            <!-- 2. Nombre Completo (SEGUNDO) -->
+            <div>
+              <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Nombre Completo *</label>
+              <input type="text" formControlName="name" placeholder="Ej: María Fernanda Gómez"
+                     class="w-full text-xs text-[#0F172A] border border-[#E2E8F0] rounded-xl px-4 py-3 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]">
+              <span *ngIf="clientForm.get('name')?.touched && clientForm.get('name')?.invalid" class="text-[10px] text-rose-500 font-semibold mt-1 block">
+                Por favor ingresa tu nombre (mínimo 3 caracteres).
+              </span>
+            </div>
+          </div>
+
+          <!-- Banner de Reconocimiento de Clienta Frecuente / Recurrente (Flat Solid) -->
+          <div *ngIf="isRecurringClient()" class="p-4 rounded-2xl bg-[#FAF5F6] border border-[#BAE6FD] shadow-2xs flex items-start gap-3.5 animate-fade-in">
+            <div class="w-9 h-9 rounded-xl bg-[#0284C7] text-white shrink-0 flex items-center justify-center font-black text-sm shadow-xs">
+              ⭐
+            </div>
+            <div class="text-xs leading-relaxed">
+              <h5 class="font-extrabold text-[#0F172A] text-xs sm:text-sm flex items-center gap-2 flex-wrap">
+                <span>¡Hola de nuevo, {{ existingClientName() }}!</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FAF2F4] text-[#0284C7] border border-[#BAE6FD]">
+                  Clienta Habitual VIP
+                </span>
+              </h5>
+              <p class="text-stone-700 text-[11px] sm:text-xs mt-1 font-medium">
+                Por ser clienta habitual de <strong>{{ salonProfile()?.display_name || salonProfile()?.name || 'nuestro salón' }}</strong>, tu reserva queda confirmada inmediatamente <strong>sin pagar abono previo</strong>. Pagarás el 100% al recoger tu casco el día de tu turno.
+              </p>
+            </div>
+          </div>
+
+          <!-- Correo Electrónico Opcional -->
+          <div>
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Correo Electrónico (Opcional)</label>
+            <input type="email" formControlName="email" placeholder="Para enviarte el voucher digital y recordatorio de cita"
+                   class="w-full text-xs text-[#0F172A] border border-[#E2E8F0] rounded-xl px-4 py-3 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]">
+          </div>
+
+          <!-- Notas Opcionales -->
+          <div>
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Notas o Preferencias Especiales</label>
+            <textarea formControlName="notes" rows="2" placeholder="¿Alguna condición, alergia o detalle que debamos tener en cuenta?"
+                      class="w-full text-xs text-[#0F172A] border border-[#E2E8F0] rounded-xl px-4 py-2.5 bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]"></textarea>
+          </div>
+
+          <!-- Checkbox Obligatorio Tratamiento de Datos (Ley 1581 de 2012) -->
+          <div class="pt-3 border-t border-stone-100">
+            <label class="flex items-start gap-3 cursor-pointer group">
+              <input type="checkbox"
+                     formControlName="accept_terms"
+                     class="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#0284C7] focus:ring-[#0284C7]/20 focus:ring-2 accent-[#0284C7] cursor-pointer">
+              <span class="text-xs text-stone-600 leading-relaxed select-none">
+                Acepto la <button type="button" (click)="$event.preventDefault(); $event.stopPropagation(); openPrivacyModal()" class="text-[#0284C7] font-bold underline hover:text-[#0369A1] transition-colors cursor-pointer inline">Política de Tratamiento de Datos Personales</button> de acuerdo con la Ley 1581 de 2012 de Colombia y autorizo el uso de mis datos para la gestión y confirmación de mi cita. <span class="text-rose-500 font-bold">*</span>
+              </span>
+            </label>
+            <span *ngIf="clientForm.get('accept_terms')?.touched && clientForm.get('accept_terms')?.invalid"
+                  class="text-[10px] text-rose-500 font-semibold mt-1 block pl-7">
+              Debes aceptar la política de tratamiento de datos para continuar con la reserva.
+            </span>
+          </div>
+        </form>
+
+        <!-- Continue CTA (Flat Solid Color) -->
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p *ngIf="!isDepositRequired()" class="text-xs text-[#0284C7] font-bold flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#0284C7] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span *ngIf="isRecurringClient()">Beneficio VIP: Confirmación instantánea sin anticipo</span>
+            <span *ngIf="!isRecurringClient()">Servicio sin anticipo: Confirmación directa</span>
+          </p>
+          <div class="w-full sm:w-auto ml-auto flex justify-end">
+            <!-- Si no requiere abono: Confirmar Cita Directa Sin Abono -->
+            <button *ngIf="!isDepositRequired()"
+                    type="button"
+                    (click)="submitBooking()"
+                    [disabled]="!isStep3Valid() || isSubmitting()"
+                    class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-2 tracking-wide shadow-xs"
+                    [ngClass]="isStep3Valid() && !isSubmitting() ? 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-xs hover:scale-[1.02] cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'">
+              <span *ngIf="!isSubmitting()">Confirmar Cita Inmediata (Sin Abono)</span>
+              <span *ngIf="isSubmitting()">Confirmando tu reserva...</span>
+              <svg *ngIf="!isSubmitting()" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+            </button>
+
+            <!-- Si requiere abono: Continuar al Pago del Abono -->
+            <button *ngIf="isDepositRequired()"
+                    type="button"
+                    (click)="goToStep(4)"
+                    [disabled]="!isStep3Valid()"
+                    class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 tracking-wide shadow-xs"
+                    [ngClass]="isStep3Valid() ? 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-xs hover:scale-[1.02] cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'">
+              <span>Continuar al Pago del Abono (${{ formatPrice(selectedService()?.deposit_amount) }} COP)</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 4: HYBRID PAYMENT & RECEIPT / DIRECT CONFIRMATION                    -->
+    <!-- ========================================================================= -->
+    <div *ngIf="currentStep() === 4 && selectedService()" class="animate-fade-in">
+      
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-[#0F172A] tracking-tight">
+            {{ isDepositRequired() ? '4. Método de Abono' : '4. Confirmación de Cita' }}
+          </h2>
+          <p class="text-xs text-stone-500 font-medium">
+            {{ isDepositRequired() ? 'Asegura tu cita con el pago del anticipo' : 'Finaliza tu reserva sin necesidad de pago anticipado' }}
+          </p>
+        </div>
+        <span class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full flex items-center gap-1 shadow-2xs">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Cupo apartado por 15 min</span>
+        </span>
+      </div>
+
+      <!-- Settlement Breakdown Card (Flat Solid) -->
+      <div class="bg-white p-5 rounded-3xl border border-[#E2E8F0] shadow-xs mb-6">
+        <div class="flex justify-between items-center text-xs text-stone-600 pb-2.5 border-b border-stone-100">
+          <span class="font-medium">Valor Total del Servicio</span>
+          <span class="font-bold text-[#0F172A] text-base">${{ formatPrice(selectedService()?.price || selectedService()?.base_price) }} COP</span>
+        </div>
+        <div class="flex justify-between items-center text-xs text-[#0F172A] font-bold py-2.5 border-b border-stone-100">
+          <span>Monto de Abono a Pagar Hoy</span>
+          <span class="text-lg text-[#0284C7]" *ngIf="isDepositRequired()">${{ formatPrice(selectedService()?.deposit_amount) }} COP</span>
+          <span class="text-sm font-extrabold text-[#0284C7]" *ngIf="!isDepositRequired()">$0 COP (Exento / Sin anticipo)</span>
+        </div>
+        <div class="flex justify-between items-center text-xs text-stone-500 pt-2.5">
+          <span class="font-medium">Saldo Restante a Pagar en el Local</span>
+          <span class="font-bold text-[#0F172A] text-sm">
+            ${{ formatPrice(isDepositRequired() ? ((selectedService()?.price || selectedService()?.base_price || 0) - (selectedService()?.deposit_amount || 0)) : (selectedService()?.price || selectedService()?.base_price || 0)) }} COP
+          </span>
+        </div>
+      </div>
+
+      <!-- CASO 1: NO REQUIERE ABONO ($0 COP O VIP) -> CONFIRMACIÓN DIRECTA SIN NEQUI NI COMPROBANTE -->
+      <div *ngIf="!isDepositRequired()" class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E2E8F0] shadow-xs space-y-5">
+        <div class="p-5 rounded-2xl bg-[#FAF5F6] border border-[#BAE6FD] flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-full bg-[#FAF2F4] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center shrink-0 font-extrabold text-base">
+            ✓
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-[#0F172A] mb-1">
+              {{ isRecurringClient() ? '¡Beneficio de Clienta VIP!' : '¡Cita sin pago anticipado!' }}
+            </h4>
+            <p class="text-xs text-stone-700 leading-relaxed">
+              No requieres hacer transferencias ni adjuntar ningún comprobante. 
+              El valor total del tratamiento lo cancelarás el día de tu turno directamente al recoger tu casco (efectivo, Nequi o transferencia).
+            </p>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage()" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+          {{ errorMessage() }}
+        </div>
+
+        <!-- Submit Direct Confirmation Button (Flat Solid) -->
+        <button type="button"
+                (click)="submitBooking()"
+                [disabled]="isSubmitting()"
+                class="w-full py-4 rounded-full text-xs font-extrabold bg-[#0284C7] text-white hover:bg-[#0369A1] disabled:bg-stone-200 disabled:text-stone-400 shadow-xs transition-all flex items-center justify-center gap-2 tracking-wide cursor-pointer">
+          <span *ngIf="isSubmitting()" class="flex items-center gap-2">
+            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <span>Confirmando tu reserva...</span>
+          </span>
+          <span *ngIf="!isSubmitting()" class="flex items-center gap-2">
+            <span>✓ Confirmar Cita Inmediata</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- CASO 2: REQUIERE ABONO -> PESTAÑAS NEQUI / BOLD Y SUBIDA DE COMPROBANTE -->
+      <div *ngIf="isDepositRequired()">
+        <!-- Payment Method Tabs -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <button type="button" 
+                  (click)="paymentMethod.set('NEQUI')"
+                  class="p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer"
+                  [ngClass]="paymentMethod() === 'NEQUI' ? 'border-[#0284C7] bg-[#FAF5F6] ring-2 ring-[#0284C7]/20 shadow-xs' : 'border-[#E2E8F0] bg-white hover:border-[#BAE6FD]'">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-[#0F172A]">📲 Nequi Directo</span>
+              <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#FAF2F4] text-[#0284C7] border border-[#BAE6FD] uppercase tracking-wider">0% Comisión</span>
+            </div>
+            <p class="text-[11px] text-stone-500 leading-tight">Transferencia directa y subida de comprobante</p>
+          </button>
+
+          <button type="button" 
+                  [disabled]="!isBoldEnabled()"
+                  (click)="selectPaymentMethod('BOLD')"
+                  class="p-4 rounded-2xl border text-left transition-all duration-200"
+                  [ngClass]="!isBoldEnabled() 
+                    ? 'opacity-40 cursor-not-allowed bg-stone-50 border-stone-200 select-none' 
+                    : (paymentMethod() === 'BOLD' ? 'border-[#0284C7] bg-[#FAF5F6] ring-2 ring-[#0284C7]/20 shadow-xs cursor-pointer' : 'border-[#E2E8F0] bg-white hover:border-[#BAE6FD] cursor-pointer')">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold" [ngClass]="isBoldEnabled() ? 'text-[#0F172A]' : 'text-stone-400'">💳 Pago en Línea (Bold)</span>
+              <span *ngIf="!isBoldEnabled()" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-500 uppercase tracking-wider">No Habilitado</span>
+            </div>
+            <p class="text-[11px] leading-tight" [ngClass]="isBoldEnabled() ? 'text-stone-500' : 'text-stone-400'">
+              {{ isBoldEnabled() ? 'PSE, Tarjetas Débito y Crédito' : 'Pasarela no configurada temporalmente' }}
+            </p>
+          </button>
+        </div>
+
+        <!-- Nequi Transfer Instructions & Receipt Upload -->
+        <div *ngIf="paymentMethod() === 'NEQUI'" class="bg-white p-6 rounded-3xl border border-[#E2E8F0] shadow-xs space-y-4">
+          <div class="p-4 rounded-2xl bg-[#FAF5F6] border border-[#BAE6FD] space-y-2.5">
+            <h4 class="text-xs font-bold text-[#0F172A]">Datos para la Transferencia Nequi:</h4>
+            <p class="text-xs text-stone-700" *ngIf="nequiInfo().account_holder || salonProfile()?.display_name || salonProfile()?.name">
+              <span class="font-semibold text-[#0F172A]">Titular:</span> {{ nequiInfo().account_holder || salonProfile()?.display_name || salonProfile()?.name }}
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-[#BAE6FD]" *ngIf="nequiInfo().account_number">
+              <span class="text-base font-black text-[#0F172A] font-mono tracking-widest">{{ nequiInfo().account_number }}</span>
+              <button type="button" (click)="copyNequiNumber()"
+                      class="text-[11px] font-bold px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD] transition-colors shadow-2xs cursor-pointer">
+                <span>{{ copiedNequi() ? '¡Copiado! ✓' : 'Copiar Número' }}</span>
+              </button>
+            </div>
+
+            <!-- Nota de Instrucción de Transferencia y Carga de Evidencia -->
+            <div class="mt-2 p-2.5 rounded-xl bg-white border border-[#BAE6FD] text-[11px] text-stone-700 flex items-start gap-2">
+              <span class="text-sm shrink-0">💡</span>
+              <p class="leading-relaxed">
+                <span class="font-bold text-[#0F172A]">Instrucción:</span> Por favor realiza la transferencia del anticipo a este número de Nequi y a continuación <strong>adjunta la captura del comprobante abajo</strong> para confirmar y apartar tu turno.
+              </p>
+            </div>
+          </div>
+
+          <!-- Receipt File Input -->
+          <div>
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Cargar Comprobante de Transferencia *</label>
+            <input type="file" (change)="onReceiptSelected($event)" accept="image/*"
+                   class="w-full text-xs text-stone-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#FAF2F4] file:text-[#0284C7] hover:file:bg-[#E0F2FE] cursor-pointer border border-[#E2E8F0] rounded-2xl p-2 bg-stone-50/50">
+            
+            <div *ngIf="receiptPreview()" class="mt-3 relative w-32 h-32 rounded-xl overflow-hidden border border-[#BAE6FD] shadow-xs">
+              <img [src]="receiptPreview()" alt="Comprobante" class="w-full h-full object-cover">
+              <button type="button" (click)="removeReceipt()" class="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 text-[10px]">✕</button>
+            </div>
+            <p class="text-[10px] text-stone-400 mt-1.5">Adjunta una foto o captura de pantalla donde se vea claramente el valor y número de aprobación.</p>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="errorMessage()" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+            {{ errorMessage() }}
+          </div>
+
+          <!-- Submit Button (Flat Solid) -->
+          <button type="button"
+                  (click)="submitBooking()"
+                  [disabled]="isSubmitting() || !receiptFile"
+                  class="w-full py-3.5 rounded-full text-xs font-bold bg-[#0284C7] text-white hover:bg-[#0369A1] disabled:bg-stone-200 disabled:text-stone-400 shadow-xs transition-all flex items-center justify-center gap-2 tracking-wide cursor-pointer">
+            <span *ngIf="isSubmitting()" class="flex items-center gap-2">
+              <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <span>Registrando y subiendo comprobante...</span>
+            </span>
+            <span *ngIf="!isSubmitting()">✓ Confirmar Cita con Comprobante</span>
+          </button>
+        </div>
+
+        <!-- Bold Payment Gateway Info -->
+        <div *ngIf="paymentMethod() === 'BOLD' && isBoldEnabled()" class="bg-white p-6 rounded-3xl border border-[#E2E8F0] shadow-xs space-y-4">
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Serás redirigido a la pasarela segura de Bold para realizar el abono mediante PSE o tarjeta débito/crédito.
+          </p>
+          <button type="button"
+                  (click)="submitBooking()"
+                  [disabled]="isSubmitting()"
+                  class="w-full py-3.5 rounded-full text-xs font-bold bg-[#0F172A] text-white hover:bg-[#1D1619] shadow-xs transition-all flex items-center justify-center gap-2 tracking-wide cursor-pointer">
+            <span *ngIf="isSubmitting()">Iniciando pasarela de pago...</span>
+            <span *ngIf="!isSubmitting()">Pagar Abono en Línea con Bold</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 5: SUCCESS / CONFIRMATION VIP PASS                                   -->
+    <!-- ========================================================================= -->
+    <div *ngIf="currentStep() === 5 && bookingResult()" class="max-w-xl mx-auto animate-fade-in text-center py-6">
+      
+      <div class="bg-white rounded-3xl border border-[#BAE6FD] p-8 sm:p-10 shadow-sm text-center space-y-6">
+        <div class="w-16 h-16 rounded-full bg-[#FAF2F4] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center mx-auto shadow-2xs">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+
+        <div>
+          <span class="text-xs font-mono font-bold text-[#0284C7] bg-[#FAF2F4] px-3 py-1 rounded-md border border-[#BAE6FD]">
+            #{{ bookingResult()?.appointment_number }}
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#0F172A] mt-3">¡Cita Registrada con Éxito!</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1">
+            Tu reserva ha sido enviada al equipo de {{ salonProfile()?.display_name || salonProfile()?.name || 'nuestro salón' }}.
+          </p>
+        </div>
+
+        <!-- Appointment Details Summary -->
+        <div class="bg-[#FAF5F6] p-5 rounded-2xl border border-[#BAE6FD] text-left space-y-2.5 text-xs sm:text-sm">
+          <div class="flex justify-between">
+            <span class="text-stone-500">Servicio:</span>
+            <span class="font-bold text-[#0F172A]">{{ bookingResult()?.service_name }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Fecha y Hora:</span>
+            <span class="font-bold text-[#0284C7]">{{ bookingResult()?.booking_date || $any(bookingResult())?.date }} • {{ formatTime12h(bookingResult()?.start_time) }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Cliente:</span>
+            <span class="font-bold text-[#0F172A]">{{ bookingResult()?.client_name }}</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-[#BAE6FD]">
+            <span class="text-stone-500">Abono Registrado:</span>
+            <span class="font-bold text-[#0284C7]">${{ formatPrice(bookingResult()?.deposit_amount) }} COP</span>
+          </div>
+        </div>
+
+        <!-- Action CTAs -->
+        <div class="space-y-3 pt-2">
+          <a *ngIf="getWhatsAppShareUrl()" [href]="getWhatsAppShareUrl()" target="_blank"
+             class="w-full py-3.5 bg-[#25d366] hover:bg-[#20bd5a] text-white font-bold rounded-full text-xs uppercase tracking-wider block transition-colors shadow-xs">
+            Notificar por WhatsApp al Salón
+          </a>
+          <button type="button" (click)="resetBooking()"
+                  class="w-full py-2.5 text-xs text-stone-500 hover:text-[#0F172A] font-semibold transition-colors cursor-pointer">
+            Reservar otra cita
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER (FIXED LUXURY SAAS BOTTOM BAR)                                     -->
+  <!-- ========================================================================= -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+    <div class="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 py-2.5 sm:py-3">
+      
+      <!-- Upper Section -->
+      <div class="flex items-center justify-between gap-4">
+        
+        <!-- Studio Identity & Location -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F172A] flex items-center justify-center text-[#0284C7] shadow-2xs shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-xs sm:text-sm text-[#0F172A] leading-tight truncate">
+              {{ salonProfile()?.name || 'NÍTIDO' }}
+            </h3>
+            <p class="text-[10px] sm:text-xs text-stone-500 font-medium truncate mt-0.5">
+              {{ salonProfile()?.business_type || 'Estudio Especializado' }} · {{ salonProfile()?.city || 'Colombia' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Specialties & Hours (Desktop / Tablet) -->
+        <div class="hidden sm:block text-right">
+          <p class="text-[11px] sm:text-xs text-[#0284C7] font-semibold">
+            {{ salonProfile()?.specialties || 'Agenda tus servicios profesionales en línea' }}
+          </p>
+          <p class="text-[10px] sm:text-[11px] text-stone-500 font-medium mt-0.5">
+            {{ salonProfile()?.schedule_summary || 'Lunes a Sábado 8:00 AM - 6:00 PM' }}
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Lower Sub-footer Section -->
+      <div class="pt-2 mt-2 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] sm:text-[11px] text-stone-400">
+        <div class="flex items-center gap-2">
+          <span>Plataforma <strong class="font-bold text-stone-700">CitaClave</strong></span>
+          <span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-stone-100 text-stone-600 border border-stone-200 text-[9px] font-bold">
+            v1.0.0-stable
+          </span>
+        </div>
+        <div class="text-center sm:text-right">
+          <span>© 2026 <strong class="font-bold text-[#0F172A]">Nuvex Tecnología</strong> · Todos los derechos reservados</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- BOTÓN FLOTANTE WHATSAPP (INTERACCIÓN DIRECTA & ASISTENCIA)                -->
+  <!-- ========================================================================= -->
+  <a *ngIf="getGeneralWhatsAppUrl()"
+     [href]="getGeneralWhatsAppUrl()" 
+     target="_blank" 
+     rel="noopener noreferrer"
+     [attr.aria-label]="'Contactar por WhatsApp a ' + (salonProfile()?.display_name || 'el salón')"
+     title="Chatea con nosotros por WhatsApp"
+     class="fixed bottom-24 sm:bottom-24 right-5 sm:right-6 z-40 group flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20BD5A] text-white px-4 py-3 rounded-full shadow-[0_8px_24px_rgba(37,211,102,0.30)] hover:shadow-[0_12px_28px_rgba(37,211,102,0.40)] transition-all duration-200 hover:scale-[1.04] active:scale-[0.98]">
+    <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24">
+      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.542 1.897.82 2.791.82h.001c3.181 0 5.768-2.586 5.768-5.766 0-3.18-2.587-5.766-5.769-5.766zm3.376 8.204c-.149.419-.747.781-1.026.832-.27.05-.62.072-1.808-.419-1.52-.628-2.502-2.18-2.578-2.282-.075-.102-.614-.817-.614-1.558 0-.741.388-1.106.526-1.255.138-.149.3-.186.4-.186.1 0 .2.001.288.006.094.005.218-.035.341.262.126.305.433 1.056.471 1.134.038.077.063.168.013.268-.05.101-.075.163-.15.251-.075.088-.158.197-.225.264-.075.075-.153.156-.066.305.087.149.387.639.83 1.033.57.507 1.051.664 1.2.739.149.075.237.063.325-.038.088-.101.376-.438.476-.588.1-.15.2-.125.338-.075.138.05.877.413 1.027.488.15.075.25.112.288.175.037.063.037.363-.112.782z"/>
+    </svg>
+    <span class="text-xs font-bold tracking-wide">WhatsApp</span>
+  </a>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL INTERACTIVO DE CONSULTA DE CITA & CONFIRMACIÓN DE ASISTENCIA        -->
+  <!-- ========================================================================= -->
+  <div *ngIf="showLookupModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in"
+       (click)="closeLookupModal()">
+    <div class="bg-white rounded-3xl border border-[#E2E8F0] shadow-xl max-w-lg w-full p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto animate-scale-up"
+         (click)="$event.stopPropagation()">
+      
+      <!-- Close Button -->
+      <button (click)="closeLookupModal()" type="button"
+              class="absolute top-5 right-5 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 hover:text-[#0F172A] flex items-center justify-center transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="text-left mb-5">
+        <div class="w-10 h-10 rounded-2xl bg-[#FAF2F4] text-[#0284C7] flex items-center justify-center mb-2 shadow-2xs border border-[#BAE6FD]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <h3 class="font-serif text-lg sm:text-xl font-bold text-[#0F172A]">Consulta el Estado de tu Cita</h3>
+        <p class="text-xs text-stone-500 mt-0.5">Ingresa tu número de cita (ej: CC-2610...) o tu celular registrado</p>
+      </div>
+
+      <!-- Search Input Form -->
+      <div class="space-y-3 mb-5">
+        <div class="flex gap-2">
+          <input type="text"
+                 [value]="lookupQuery()"
+                 (input)="onLookupQueryChange($event)"
+                 (keyup.enter)="performLookup()"
+                 placeholder="Código de cita o número celular"
+                 class="flex-1 px-4 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E2E8F0] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]">
+          <button (click)="performLookup()"
+                  [disabled]="isLookingUp()"
+                  type="button"
+                  class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0284C7] hover:bg-[#0369A1] text-white transition-colors shadow-xs disabled:opacity-50 cursor-pointer">
+            <span *ngIf="!isLookingUp()">Buscar</span>
+            <span *ngIf="isLookingUp()">Buscando...</span>
+          </button>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="lookupError()" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+          {{ lookupError() }}
+        </div>
+
+        <!-- Attendance Confirmed Success Alert -->
+        <div *ngIf="attendanceConfirmedSuccess()" class="p-3 rounded-xl bg-[#FAF5F6] border border-[#BAE6FD] text-xs text-[#0284C7] font-bold flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#0284C7] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>{{ attendanceConfirmedSuccess() }}</span>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: LIST OF APPOINTMENTS (When user has multiple appointments) -->
+      <!-- ================================================================= -->
+      <div *ngIf="lookupViewMode() === 'list' && lookupResults().length > 1" class="space-y-3 pt-2 border-t border-stone-100 text-left">
+        <div class="flex items-center justify-between pb-1">
+          <span class="text-xs font-bold text-stone-800">
+            Últimas {{ lookupResults().length }} citas agendadas
+          </span>
+          <span class="text-[11px] text-stone-500 font-medium">Selecciona una para gestionar</span>
+        </div>
+
+        <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+          <div *ngFor="let apt of lookupResults()"
+               class="p-4 bg-stone-50/70 hover:bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#0284C7]/40 shadow-2xs hover:shadow-xs transition-all space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+              <div>
+                <span class="text-[10px] text-stone-400 font-semibold uppercase block">Reserva</span>
+                <span class="font-mono font-bold text-xs sm:text-sm text-[#0F172A]">#{{ apt.appointment_number }}</span>
+              </div>
+              <div class="self-start sm:self-center shrink-0">
+                <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border shadow-2xs"
+                      [ngClass]="{
+                        'bg-[#FAF2F4] text-[#0284C7] border-[#BAE6FD]': apt.status === 'CONFIRMED',
+                        'bg-indigo-50 text-indigo-700 border-indigo-200': apt.status === 'PENDING_CONFIRMATION',
+                        'bg-amber-50 text-amber-800 border-amber-200': apt.status === 'PENDING_VERIFICATION',
+                        'bg-stone-100 text-stone-700 border-stone-200': apt.status !== 'CONFIRMED' && apt.status !== 'PENDING_CONFIRMATION' && apt.status !== 'PENDING_VERIFICATION'
+                      }">
+                  {{ apt.status_label || apt.status }}
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-1 text-xs">
+              <div class="font-bold text-[#0F172A] leading-snug">{{ apt.service_name || apt.service?.name }}</div>
+              <div class="flex items-center justify-between text-[11px] text-stone-500">
+                <span>🗓️ {{ apt.booking_date || apt.date }} • {{ formatTime12h(apt.start_time) }}</span>
+                <span class="font-semibold text-stone-700">Saldo: ${{ formatPrice(apt.balance_due) }} COP</span>
+              </div>
+            </div>
+
+            <button type="button"
+                    (click)="viewAppointmentDetail(apt)"
+                    class="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#F0F9FF] text-[#0F172A] hover:text-[#0284C7] text-xs font-bold border border-[#E2E8F0] hover:border-[#BAE6FD] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+              <span>Ver Detalle de la Cita</span>
+              <span class="text-[#0284C7] font-bold">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: APPOINTMENT DETAIL (Single result or chosen from list)     -->
+      <!-- ================================================================= -->
+      <div *ngIf="lookupViewMode() === 'detail' && lookupResult()" class="space-y-4 pt-2 border-t border-stone-100 text-left">
+        
+        <!-- Back to list button (only shown if there are multiple appointments) -->
+        <div *ngIf="lookupResults().length > 1" class="pb-1">
+          <button type="button"
+                  (click)="backToAppointmentList()"
+                  class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0284C7] hover:text-[#0369A1] bg-[#FAF2F4] hover:bg-[#E0F2FE] px-3 py-1.5 rounded-xl border border-[#BAE6FD] transition-all cursor-pointer">
+            <span class="text-sm leading-none">←</span>
+            <span>Volver al listado de citas</span>
+          </button>
+        </div>
+
+        <!-- Status & Code Banner -->
+        <div class="p-3.5 rounded-2xl bg-[#FAF5F6] border border-[#BAE6FD] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <span class="text-[10px] text-stone-400 font-semibold uppercase block">Código de Reserva</span>
+            <span class="font-mono font-bold text-xs sm:text-sm text-[#0F172A]">#{{ lookupResult().appointment_number }}</span>
+          </div>
+          <div class="self-start sm:self-center shrink-0">
+            <span class="inline-block whitespace-nowrap px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider border shadow-2xs"
+                  [ngClass]="{
+                    'bg-[#FAF2F4] text-[#0284C7] border-[#BAE6FD]': lookupResult().status === 'CONFIRMED',
+                    'bg-indigo-50 text-indigo-700 border-indigo-200': lookupResult().status === 'PENDING_CONFIRMATION',
+                    'bg-amber-50 text-amber-800 border-amber-200': lookupResult().status === 'PENDING_VERIFICATION',
+                    'bg-stone-100 text-stone-700 border-stone-200': lookupResult().status !== 'CONFIRMED' && lookupResult().status !== 'PENDING_CONFIRMATION' && lookupResult().status !== 'PENDING_VERIFICATION'
+                  }">
+              {{ lookupResult().status_label || lookupResult().status }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="bg-white p-4 rounded-2xl border border-[#E2E8F0] space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-stone-500">Clienta:</span>
+            <span class="font-bold text-[#0F172A]">{{ lookupResult().client_name }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Servicio:</span>
+            <span class="font-bold text-[#0284C7]">{{ lookupResult().service_name || lookupResult().service?.name }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Fecha y Hora:</span>
+            <span class="font-bold text-stone-800">{{ lookupResult().booking_date || lookupResult().date }} • {{ formatTime12h(lookupResult().start_time) }}</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-stone-100">
+            <span class="text-stone-500">Abono Recibido:</span>
+            <span class="font-bold text-[#0284C7]">${{ formatPrice(lookupResult().deposit_paid || lookupResult().deposit_amount) }} COP</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-500">Saldo Pendiente en Local:</span>
+            <span class="font-bold text-[#0F172A]">${{ formatPrice(lookupResult().balance_due) }} COP</span>
+          </div>
+        </div>
+
+        <!-- Attendance Confirmation Section -->
+        <div *ngIf="lookupResult().attendance_confirmed_at" class="p-3.5 rounded-2xl bg-[#FAF5F6] border border-[#BAE6FD] text-center">
+          <div class="text-xs font-bold text-[#0284C7] flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 text-[#0284C7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>Asistencia Confirmada por la Clienta</span>
+          </div>
+          <p class="text-[11px] text-stone-600 mt-0.5">
+            Has confirmado tu asistencia para esta cita. ¡Te esperamos puntualmente!
+          </p>
+        </div>
+
+        <div *ngIf="(lookupResult().status === 'CONFIRMED' || lookupResult().status === 'PENDING_CONFIRMATION') && !lookupResult().attendance_confirmed_at"
+             class="p-4 rounded-2xl bg-[#FAF5F6] border border-[#BAE6FD] text-center space-y-2">
+          <p class="text-xs text-[#0F172A] font-bold">
+            ¿Confirmas tu asistencia para el día de tu cita?
+          </p>
+          <button (click)="confirmAttendanceInModal()"
+                  [disabled]="isConfirmingAttendance()"
+                  type="button"
+                  class="w-full py-2.5 px-4 bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs">
+            <span *ngIf="!isConfirmingAttendance()">✓ Confirmar Mi Asistencia en Línea</span>
+            <span *ngIf="isConfirmingAttendance()">Confirmando...</span>
+          </button>
+        </div>
+
+        <!-- WhatsApp Action Button -->
+        <a [href]="getLookupWhatsAppUrl(lookupResult())"
+           target="_blank"
+           class="w-full py-3 px-4 bg-[#25d366] hover:bg-[#20bd5a] text-white font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-xs block text-center">
+          <span>Confirmar Asistencia por WhatsApp a {{ salonProfile()?.short_name || salonProfile()?.display_name || salonProfile()?.name || 'el salón' }}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: POLÍTICA DE TRATAMIENTO DE DATOS PERSONALES (COLOMBIA LEY 1581)   -->
+  <!-- ========================================================================= -->
+  <div *ngIf="showPrivacyModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in"
+       (click)="closePrivacyModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-xl relative max-h-[85vh] flex flex-col border border-[#E2E8F0]"
+         (click)="$event.stopPropagation()">
+      
+      <!-- Header -->
+      <div class="flex items-start justify-between pb-4 border-b border-stone-100">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF2F4] text-[#0284C7] text-[10px] font-bold uppercase tracking-wider mb-1 border border-[#BAE6FD]">
+            <span>Habeas Data • Colombia</span>
+          </div>
+          <h3 class="font-serif font-bold text-lg sm:text-xl text-[#0F172A] tracking-tight">Política de Tratamiento de Datos Personales</h3>
+          <p class="text-xs text-stone-500 mt-0.5 font-medium">Ley Estatutaria 1581 de 2012 y Decreto 1377 de 2013</p>
+        </div>
+        <button type="button" (click)="closePrivacyModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body Scrollable -->
+      <div class="overflow-y-auto py-4 space-y-4 text-xs text-stone-600 leading-relaxed pr-2">
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">1. Responsable del Tratamiento</h4>
+          <p>
+            El establecimiento de comercio <strong>{{ salonProfile()?.display_name || salonProfile()?.name || 'El Establecimiento' }}</strong> (en adelante, "El Establecimiento"), domiciliado en Colombia, actúa como Responsable del Tratamiento de los datos personales suministrados voluntariamente por el titular con ocasión del agendamiento y reserva de servicios de belleza y cuidado estético.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">2. Marco Normativo</h4>
+          <p>
+            La presente política se fundamenta en el Artículo 15 de la Constitución Política de Colombia, la <strong>Ley Estatutaria 1581 de 2012</strong>, el <strong>Decreto Reglamentario 1377 de 2013</strong> (compilado en el Decreto Único Reglamentario 1074 de 2015) y los lineamientos de la Superintendencia de Industria y Comercio (SIC).
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">3. Datos Personales Recopilados</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Identificación y contacto:</strong> Nombre y apellidos completos, número de teléfono móvil / WhatsApp y correo electrónico.</li>
+            <li><strong>Datos operativos de servicio:</strong> Tratamiento seleccionado, fecha, hora del turno, número de cita y comprobantes de abono o pago.</li>
+            <li><strong>Datos de salud y bioseguridad (Sensibles):</strong> Indicaciones voluntarias sobre alergias, hipersensibilidad o condiciones dermatológicas informadas por el cliente.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">4. Finalidades del Tratamiento</h4>
+          <p class="mb-1">Los datos personales recolectados se tratarán exclusivamente para:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Gestionar, asegurar y coordinar el agendamiento del turno solicitado.</li>
+            <li>Enviar notificaciones operativas y recordatorios automáticos vía WhatsApp o correo electrónico 24 horas antes del servicio.</li>
+            <li>Generar y remitir el voucher digital de confirmación, así como la liquidación del anticipo y saldo en el local.</li>
+            <li>Contactar al cliente ante cualquier novedad, cambio de horario o caso de fuerza mayor.</li>
+            <li>Aplicar medidas de bioseguridad preventiva para evitar reacciones adversas durante el procedimiento estético.</li>
+            <li>Cumplir con las obligaciones legales, tributarias y contables en la República de Colombia.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">5. Tratamiento de Datos Sensibles</h4>
+          <p>
+            El titular no está obligado a responder preguntas sobre datos sensibles. Los datos referidos a alergias o sensibilidad cutánea tienen carácter estrictamente confidencial y se utilizarán de forma exclusiva para garantizar la salud, bienestar y bioseguridad del cliente durante la aplicación del tratamiento.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">6. Derechos del Titular (Habeas Data)</h4>
+          <p class="mb-1">De conformidad con la Ley 1581 de 2012, el titular de la información tiene derecho a:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Conocer, actualizar y rectificar sus datos personales en cualquier momento.</li>
+            <li>Solicitar prueba de la autorización otorgada para el tratamiento.</li>
+            <li>Ser informado sobre el uso que se le ha dado a sus datos.</li>
+            <li>Revocar la autorización o solicitar la supresión de sus datos cuando no exista obligación legal o contractual de conservarlos.</li>
+            <li>Presentar quejas ante la Superintendencia de Industria y Comercio (SIC) por infracciones a la ley.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">7. Canales para el Ejercicio de Derechos</h4>
+          <p>
+            El titular podrá ejercer sus derechos mediante comunicación directa al canal oficial de WhatsApp del establecimiento o al correo electrónico registrado. Las consultas serán atendidas en un plazo máximo de diez (10) días hábiles y los reclamos en un plazo máximo de quince (15) días hábiles.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-[#0F172A] text-xs uppercase tracking-wider mb-1">8. Seguridad y Confidencialidad</h4>
+          <p>
+            El Establecimiento implementa medidas técnicas y administrativas para impedir la adulteración, pérdida, consulta o acceso no autorizado a los datos. Los datos personales nunca serán vendidos, transferidos ni compartidos con fines comerciales no autorizados.
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-4 border-t border-stone-100 flex items-center justify-end gap-3">
+        <button type="button" (click)="closePrivacyModal()" class="px-5 py-2.5 rounded-full text-xs font-semibold text-stone-600 hover:bg-stone-100 transition-colors cursor-pointer">
+          Cerrar
+        </button>
+        <button type="button" (click)="acceptPrivacyPolicy()" class="px-6 py-2.5 rounded-full text-xs font-bold bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-xs transition-all cursor-pointer">
+          Entendido y Aceptar
+        </button>
+      </div>
+
+    </div>
+  </div>
+

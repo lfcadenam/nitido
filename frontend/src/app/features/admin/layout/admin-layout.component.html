@@ -1,0 +1,677 @@
+<div class="nuvex-admin-layout min-h-screen bg-[#F8FAFC] text-slate-800 p-3 pb-24 sm:p-5 sm:pb-24 md:pb-6 lg:p-6 font-sans antialiased">
+
+  <div class="max-w-[1800px] mx-auto flex flex-col lg:flex-row gap-6 items-start">
+
+    <!-- ========================================================================= -->
+    <!-- 1. LEFT SIDEBAR: MENÚ LATERAL IZQUIERDO (Nuvex Modern Curve UI)           -->
+    <!-- ========================================================================= -->
+
+    <!-- Backdrop Móvil -->
+    @if (nav.sidebarOpen()) {
+      <div
+        (click)="closeSidebar()"
+        class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-150"
+      ></div>
+    }
+
+    <!-- Sidebar Container (Nuvex Modern Curve - Dark Slate con Iconos Monoline Exactos) -->
+    <aside
+      [ngClass]="nav.sidebarOpen() ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      class="fixed lg:sticky top-0 lg:top-6 left-0 bottom-0 z-50 lg:z-10 w-72 lg:w-64 xl:w-72 h-screen lg:h-[calc(100vh-3rem)] bg-[#1E293B] rounded-none lg:rounded-[32px] border-r lg:border border-slate-700/60 shadow-2xl flex flex-col justify-between p-4 sm:p-5 transition-transform duration-200 ease-in-out shrink-0 overflow-y-auto custom-scrollbar text-white"
+    >
+      <div class="flex flex-col gap-4">
+
+        <!-- Header Móvil: Botón Cerrar -->
+        <div class="flex items-center justify-between lg:hidden pb-3 border-b border-slate-700/60">
+          <span class="font-bold text-xs uppercase tracking-wider text-slate-300">Menú de Navegación</span>
+          <button (click)="closeSidebar()" class="p-1 text-slate-400 hover:text-white cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <!-- Perfil de Usuario en Sidebar (Avatar con Iniciales + Dot Online + Nombre + Cargo + Mi Perfil) -->
+        <div class="flex flex-col items-center text-center pt-2 pb-1">
+          <!-- Avatar con Dot de Estado Online -->
+          <div class="relative mb-3">
+            <div class="w-16 h-16 rounded-full bg-[#00C975] text-white font-black text-xl flex items-center justify-center shadow-lg tracking-wider">
+              {{ userInitials() }}
+            </div>
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-[#1E293B] rounded-full ring-1 ring-emerald-500/30"></span>
+          </div>
+
+          <!-- Nombre de Usuario -->
+          <h3 class="font-bold text-white text-sm max-w-[220px] truncate leading-tight" [title]="currentUser()?.name || 'Administrador'">
+            {{ currentUser()?.name || 'Administrador' }}
+          </h3>
+
+          <!-- Cargo / Especialidad -->
+          <p class="text-[11px] text-slate-400 max-w-[220px] truncate mt-1 font-medium" [title]="currentUser()?.role === 'SUPER_ADMIN' ? 'Super Administrador / Nuvex' : 'Administradora / Especialista'">
+            {{ currentUser()?.role === 'SUPER_ADMIN' ? 'Super Administrador' : 'Administradora / Especialista en Belleza' }}
+          </p>
+
+          <!-- Botón de Acción 'Mi Perfil' -->
+          <button
+            type="button"
+            (click)="openProfile()"
+            class="mt-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 text-slate-200 text-xs font-semibold shadow-xs transition-all cursor-pointer hover:border-slate-500 hover:text-white"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>Mi Perfil</span>
+          </button>
+        </div>
+
+        <!-- Línea Divisoria Sutil -->
+        <div class="w-full border-t border-slate-700/60 my-1"></div>
+
+        @if (isSuperAdmin()) {
+          <!-- ========================================================================= -->
+          <!-- 1. MENÚ EXCLUSIVO SUPERADMINISTRADOR (IDÉNTICO A FILAMENT SUPERADMIN PHP) -->
+          <!-- ========================================================================= -->
+
+          <!-- Botón Superior: DASHBOARD NUVEX SAAS -->
+          <a
+            routerLink="/admin/superadmin"
+            [queryParams]="{ tab: 'all' }"
+            (click)="closeSidebar()"
+            routerLinkActive="bg-purple-600/30 border-purple-500/40 text-purple-200 font-bold shadow-xs"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border border-purple-500/30 bg-purple-900/20 hover:bg-purple-900/40 text-purple-200 font-semibold transition-all cursor-pointer text-left text-xs no-underline"
+          >
+            <svg class="w-5 h-5 shrink-0 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span class="text-sm font-bold tracking-tight">Dashboard Nuvex</span>
+          </a>
+
+          <!-- Navegación por Grupos Estructurados SuperAdmin -->
+          <nav class="flex flex-col gap-4 pt-1">
+
+            <!-- ================= GRUPO: EMPRESAS & SALONES ================= -->
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between px-3 pt-1 pb-1 text-[11px] font-black uppercase tracking-wider text-purple-400 select-none">
+                <span>EMPRESAS & SALONES</span>
+                <svg class="w-3.5 h-3.5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+                </svg>
+              </div>
+
+              <!-- Salones Inquilinos -->
+              <a
+                routerLink="/admin/superadmin"
+                [queryParams]="{ tab: 'tenants' }"
+                (click)="closeSidebar()"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-purple-200 hover:text-white hover:bg-purple-900/30 font-medium transition-all cursor-pointer text-left no-underline"
+              >
+                <svg class="w-5 h-5 shrink-0 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span class="truncate">Salones / Negocios</span>
+              </a>
+            </div>
+
+            <!-- ================= GRUPO: SISTEMA & PLATAFORMA ================= -->
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between px-3 pt-2 pb-1 text-[11px] font-black uppercase tracking-wider text-purple-400 select-none">
+                <span>SISTEMA & PLATAFORMA</span>
+                <svg class="w-3.5 h-3.5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+                </svg>
+              </div>
+
+              <!-- Usuarios & Cuentas -->
+              <a
+                routerLink="/admin/superadmin"
+                [queryParams]="{ tab: 'users' }"
+                (click)="closeSidebar()"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-purple-200 hover:text-white hover:bg-purple-900/30 font-medium transition-all cursor-pointer text-left no-underline"
+              >
+                <svg class="w-5 h-5 shrink-0 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span class="truncate">Usuarios & Cuentas</span>
+              </a>
+
+              <!-- Horario de Recordatorios (Automatizaciones) -->
+              <a
+                routerLink="/admin/superadmin"
+                [queryParams]="{ tab: 'reminders' }"
+                (click)="closeSidebar()"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-purple-200 hover:text-white hover:bg-purple-900/30 font-medium transition-all cursor-pointer text-left no-underline"
+              >
+                <svg class="w-5 h-5 shrink-0 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="truncate">Horario de Recordatorios</span>
+              </a>
+            </div>
+
+          </nav>
+
+        } @else {
+          <!-- ========================================================================= -->
+          <!-- 2. MENÚ SALÓN / ADMINISTRADORA (AGENDA, CITAS, SERVICIOS, HORARIOS)       -->
+          <!-- ========================================================================= -->
+<!-- 1. Botón Superior: ESCRITORIO (Píldora con Contorno) -->
+        <a
+          routerLink="/admin/escritorio"
+          (click)="closeSidebar()"
+          routerLinkActive="bg-white/15 border-white/30 text-white font-bold shadow-xs"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 font-semibold transition-all cursor-pointer text-left text-xs no-underline"
+        >
+          <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="text-sm font-bold tracking-tight">Escritorio</span>
+        </a>
+
+        <!-- Navegación por Grupos Estructurados -->
+        <nav class="flex flex-col gap-4 pt-1">
+
+          <!-- ================= GRUPO: AGENDA & CITAS ================= -->
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between px-3 pt-1 pb-1 text-[11px] font-black uppercase tracking-wider text-slate-400 select-none">
+              <span>AGENDA & CITAS</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+              </svg>
+            </div>
+
+            <!-- Calendario de Citas -->
+            <a
+              routerLink="/admin/calendario"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="truncate">Calendario de Citas</span>
+            </a>
+
+            <!-- Citas & Reservas -->
+            <a
+              routerLink="/admin/citas"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <div class="flex items-center gap-3 truncate">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                <span class="truncate">Citas & Reservas</span>
+              </div>
+              @if (nav.badgeCounts().pendingAppointments > 0) {
+                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black shrink-0">
+                  {{ nav.badgeCounts().pendingAppointments }}
+                </span>
+              }
+            </a>
+
+            <!-- Clientes (CRM) -->
+            <a
+              routerLink="/admin/clientes"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <div class="flex items-center gap-3 truncate">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span class="truncate">Clientes</span>
+              </div>
+              <span class="w-6 h-6 rounded-full bg-white text-[#115e59] text-[11px] font-black flex items-center justify-center shrink-0 shadow-xs">
+                {{ nav.badgeCounts().customers }}
+              </span>
+            </a>
+
+            <!-- Lista De Espera -->
+            <a
+              routerLink="/admin/espera"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="truncate">Lista De Espera</span>
+            </a>
+          </div>
+
+          <!-- ================= GRUPO: CATÁLOGO DE BELLEZA ================= -->
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between px-3 pt-2 pb-1 text-[11px] font-black uppercase tracking-wider text-slate-400 select-none">
+              <span>CATÁLOGO DE BELLEZA</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+              </svg>
+            </div>
+
+            <!-- Servicios -->
+            <a
+              routerLink="/admin/servicios"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <div class="flex items-center gap-3 truncate">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+                <span class="truncate">Servicios</span>
+              </div>
+              <span class="w-6 h-6 rounded-full bg-white text-[#115e59] text-[11px] font-black flex items-center justify-center shrink-0 shadow-xs">
+                {{ nav.badgeCounts().services }}
+              </span>
+            </a>
+          </div>
+
+          <!-- ================= GRUPO: CONFIGURACIÓN DE HORARIOS ================= -->
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between px-3 pt-2 pb-1 text-[11px] font-black uppercase tracking-wider text-slate-400 select-none">
+              <span>CONFIGURACIÓN DE HORARIOS</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+              </svg>
+            </div>
+
+            <!-- Horarios Semanales -->
+            <a
+              routerLink="/admin/horarios"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span class="truncate">Horarios Semanales</span>
+            </a>
+
+            <!-- Bloqueos De Horario -->
+            <a
+              routerLink="/admin/bloqueos"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+              </svg>
+              <span class="truncate">Bloqueos De Horario</span>
+            </a>
+          </div>
+
+          <!-- ================= GRUPO: CONFIGURACIÓN DE SALÓN ================= -->
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between px-3 pt-2 pb-1 text-[11px] font-black uppercase tracking-wider text-slate-400 select-none">
+              <span>CONFIGURACIÓN DE SALÓN</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+              </svg>
+            </div>
+
+            <!-- Conexión WhatsApp -->
+            <a
+              routerLink="/admin/whatsapp"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              <span class="truncate">Conexión WhatsApp</span>
+            </a>
+
+            <!-- Plantillas WhatsApp (Nuevo Menú Dedicado) -->
+            <a
+              routerLink="/admin/plantillas"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <div class="flex items-center gap-3 truncate">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="truncate">Plantillas WhatsApp</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-bold border border-teal-400/30">
+                Meta
+              </span>
+            </a>
+
+            <!-- Listas de Difusión (Campañas Masivas) -->
+            <a
+              routerLink="/admin/difusion"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <div class="flex items-center gap-3 truncate">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                </svg>
+                <span class="truncate">Listas de Difusión</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">
+                Nuevo
+              </span>
+            </a>
+          </div>
+
+
+        </nav>
+        }
+
+      </div>
+
+      <!-- Footer de la Sidebar: Iniciales & Cierre de Sesión Rápido -->
+      <div class="pt-4 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-400">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center font-bold text-xs text-white shrink-0">
+            {{ userInitials() }}
+          </div>
+          <span class="truncate font-semibold text-slate-300">{{ currentUser()?.name || 'Administrador' }}</span>
+        </div>
+        <button
+          (click)="logout()"
+          title="Cerrar sesión"
+          class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- 2. CONTENIDO PRINCIPAL A LA DERECHA CON ROUTER-OUTLET                     -->
+    <!-- ========================================================================= -->
+    <main class="flex-1 min-w-0 w-full flex flex-col gap-5">
+
+      <!-- ========================================================================= -->
+      <!-- BARRA SUPERIOR ELEVADA (TOPBAR PÍLDORA CITACLAVE) - FIJA CON DESPLAZAMIENTO -->
+      <!-- ========================================================================= -->
+      <div class="sticky top-0 z-40 -mt-3 sm:-mt-5 lg:-mt-6 pt-3 sm:pt-5 lg:pt-6 pb-2 bg-[#F8FAFC]/90 backdrop-blur-md transition-all">
+        <header class="w-full bg-white/95 backdrop-blur-md rounded-full lg:rounded-[32px] border border-slate-200/90 shadow-sm px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-4 relative z-40">
+
+        <!-- Izquierda: Botón Menú Móvil + Logo Oficial CitaClave -->
+        <div class="flex items-center gap-3.5">
+          <!-- Botón Hamburguesa en Tablet / SuperAdmin Móvil (en móvil normal se usa 'Más' en barra inferior) -->
+          <button
+            type="button"
+            (click)="toggleSidebar()"
+            [ngClass]="isSuperAdmin() ? 'lg:hidden' : 'hidden md:inline-flex lg:hidden'"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+            title="Abrir menú de navegación"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <!-- Logo CitaClave Oficial -->
+          <div class="flex items-center select-none">
+            <img
+              src="/assets/brand/citaclave-logo.png"
+              alt="CitaClave"
+              class="h-8 sm:h-9 w-auto object-contain"
+            />
+          </div>
+        </div>
+
+        <!-- Derecha: Botón Rápido + Cita y Avatar con Menú Desplegable -->
+        <div class="flex items-center gap-3">
+
+          @if (!isSuperAdmin()) {
+          <button
+            type="button"
+            (click)="openNewAppointment()"
+            class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#00C975] hover:bg-[#00b067] text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+          >
+            <span>+ Cita</span>
+          </button>
+          }
+
+          <!-- Avatar de Usuario con Menú Desplegable -->
+          <div class="relative">
+            <button
+              type="button"
+              (click)="toggleUserMenu()"
+              class="w-10 h-10 rounded-full bg-[#0B132B] text-white font-bold text-xs flex items-center justify-center ring-2 ring-[#00C975] shadow-xs cursor-pointer hover:scale-105 active:scale-95 transition-all select-none"
+              [title]="currentUser()?.name || 'Usuario'"
+            >
+              {{ userInitials() }}
+            </button>
+
+            <!-- Dropdown Menú de Usuario -->
+            @if (nav.userMenuOpen()) {
+              <div
+                (click)="closeUserMenu()"
+                class="fixed inset-0 z-40 bg-transparent"
+              ></div>
+
+              <div class="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div class="px-4 py-2 border-b border-slate-100">
+                  <span class="block text-xs font-bold text-slate-900 truncate">{{ currentUser()?.name || 'Paola Andrea Aguilera Camacho' }}</span>
+                  <span class="block text-[10px] text-slate-400 font-medium truncate">{{ currentUser()?.email || 'admin@citaclave.com' }}</span>
+                </div>
+
+                <div class="pt-1">
+                  <button
+                    type="button"
+                    (click)="openProfile()"
+                    class="w-full px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4 text-[#00C975]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Mi Perfil de Usuario</span>
+                  </button>
+
+                  <div class="h-px bg-slate-100 my-1"></div>
+
+                  <button
+                    type="button"
+                    (click)="closeUserMenu(); logout()"
+                    class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Salir</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+        </div>
+
+      </header>
+    </div>
+
+      <!-- ========================================================================= -->
+      <!-- CONTENIDO ENRUTADO (ROUTER-OUTLET)                                        -->
+      <!-- ========================================================================= -->
+      <div class="w-full flex-1">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- PIE DE PÁGINA (FOOTER OFICIAL NUVEX TECNOLOGÍA)                           -->
+      <!-- ========================================================================= -->
+      <footer class="hidden md:flex mt-auto pt-6 pb-2 px-2 flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400 border-t border-slate-200/60 select-none">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-700 tracking-tight">CitaClave</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-bold tracking-wide">
+            v1.0.0
+          </span>
+          <span class="text-slate-300">•</span>
+          <span>Plataforma de Gestión y Agendamiento</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-slate-500">
+          <span>© 2026</span>
+          <strong class="font-bold text-slate-800"><a href="https://nuvex-tecnologia.com/" target="_blank">Nuvex Tecnología</a></strong>
+          <span class="text-slate-400">· Todos los derechos reservados</span>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: MI PERFIL DE USUARIO                                               -->
+  <!-- ========================================================================= -->
+  @if (nav.showProfileModal()) {
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-[28px] border border-slate-200/90 shadow-2xl w-full max-w-md p-6 flex flex-col gap-5 animate-in fade-in zoom-in-95 duration-150">
+
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#0B132B] text-white font-bold text-sm flex items-center justify-center ring-2 ring-[#00C975]">
+              {{ userInitials() }}
+            </div>
+            <div>
+              <h3 class="font-bold text-base text-slate-900 leading-tight">Mi Perfil de Usuario</h3>
+              <span class="text-xs text-slate-400 font-medium">Información de la cuenta</span>
+            </div>
+          </div>
+          <button (click)="closeProfile()" class="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-4 text-xs">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex flex-col gap-3">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Nombre Completo</span>
+              <span class="font-bold text-slate-800 text-sm block mt-0.5">{{ currentUser()?.name || 'Paola Andrea Aguilera Camacho' }}</span>
+            </div>
+            <div class="h-px bg-slate-200/60"></div>
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Correo Electrónico</span>
+              <span class="font-semibold text-slate-700 block mt-0.5">{{ currentUser()?.email || 'admin@citaclave.com' }}</span>
+            </div>
+            <div class="h-px bg-slate-200/60"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Rol en Plataforma</span>
+                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 mt-1">
+                  {{ currentUser()?.role || 'ADMIN' }}
+                </span>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Salón / Tenant</span>
+                <span class="font-semibold text-slate-700 block mt-1 truncate">
+                  {{ currentTenant()?.name || 'La Belle Nails' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Para modificar credenciales de acceso o delegar roles en el equipo, contacta a la administración de Nuvex Tecnología.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button
+            type="button"
+            (click)="closeProfile(); logout()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>Cerrar Sesión</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="closeProfile()"
+            class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR MÓVIL (Calendario, Citas, Clientes, Más)     -->
+  <!-- ========================================================================= -->
+  @if (!isSuperAdmin()) {
+    <nav
+      aria-label="Navegación móvil"
+      class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+    >
+      <div class="grid grid-cols-4 gap-1.5 max-w-md mx-auto">
+        <!-- Calendario -->
+        <a
+          routerLink="/admin/calendario"
+          routerLinkActive="bg-emerald-50 text-[#00A862] font-bold"
+          class="flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-2xl text-slate-500 hover:text-slate-800 transition-colors no-underline"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] leading-none">Calendario</span>
+        </a>
+
+        <!-- Citas -->
+        <a
+          routerLink="/admin/citas"
+          routerLinkActive="bg-emerald-50 text-[#00A862] font-bold"
+          class="relative flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-2xl text-slate-500 hover:text-slate-800 transition-colors no-underline"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-[11px] leading-none">Citas</span>
+          @if (nav.badgeCounts().pendingAppointments > 0) {
+            <span class="absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-900 text-[9px] font-black flex items-center justify-center">
+              {{ nav.badgeCounts().pendingAppointments }}
+            </span>
+          }
+        </a>
+
+        <!-- Clientes -->
+        <a
+          routerLink="/admin/clientes"
+          routerLinkActive="bg-emerald-50 text-[#00A862] font-bold"
+          class="flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-2xl text-slate-500 hover:text-slate-800 transition-colors no-underline"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[11px] leading-none">Clientes</span>
+        </a>
+
+        <!-- Más (Abre el drawer lateral con el resto de módulos) -->
+        <button
+          type="button"
+          (click)="toggleSidebar()"
+          [ngClass]="nav.sidebarOpen() ? 'bg-emerald-50 text-[#00A862] font-bold' : 'text-slate-500 hover:text-slate-800'"
+          class="flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-2xl transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span class="text-[11px] leading-none">Más</span>
+        </button>
+      </div>
+    </nav>
+  }
+
+</div>

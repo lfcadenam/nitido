@@ -1,0 +1,2230 @@
+@if (!isSuperAdmin()) {
+  <div class="bg-white rounded-[32px] border border-slate-200/80 shadow-xs p-8 max-w-2xl mx-auto flex flex-col items-center text-center gap-4 my-8">
+    <div class="w-14 h-14 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-100 shadow-xs">
+      <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    </div>
+    <div>
+      <h2 class="text-lg font-black text-slate-900 tracking-tight">Módulo Exclusivo SuperAdministrador Nuvex</h2>
+      <p class="text-xs text-slate-500 mt-1 max-w-md leading-relaxed">
+        Este panel está destinado a la gobernanza global de la plataforma multi-tenant (analíticas de red, salones y usuarios). Tu usuario actual cuenta con rol de administradora de salón.
+      </p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-purple-50/60 border border-purple-100 text-[11px] text-purple-900 font-medium">
+      Para gestionar la red global completa, inicia sesión con las credenciales de SuperAdmin (<span class="font-mono font-bold">admin&#64;nuvex-tecnologia.com</span>).
+    </div>
+    <a 
+      routerLink="/admin/calendario" 
+      class="mt-2 px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all no-underline shadow-xs"
+    >
+      Volver al Calendario
+    </a>
+  </div>
+} @else {
+  <div class="flex flex-col gap-6">
+
+    <!-- Selector de Pestañas SuperAdmin: [Vista Global] [Salones / Negocios] [Usuarios & Cuentas] -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto">
+        <button 
+          type="button" 
+          (click)="setActiveTab('all')" 
+          [ngClass]="activeTab() === 'all' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+          class="px-4 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap"
+        >
+          Vista Global & KPIs
+        </button>
+        <button 
+          type="button" 
+          (click)="setActiveTab('tenants')" 
+          [ngClass]="activeTab() === 'tenants' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+          class="px-4 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap"
+        >
+          Empresas & Salones ({{ superTenants().length }})
+        </button>
+        <button 
+          type="button" 
+          (click)="setActiveTab('users')" 
+          [ngClass]="activeTab() === 'users' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+          class="px-4 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap"
+        >
+          Usuarios & Plataforma ({{ superUsers().length }})
+        </button>
+        <button 
+          type="button" 
+          (click)="setActiveTab('reminders')" 
+          [ngClass]="activeTab() === 'reminders' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+          class="px-4 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Horario de Recordatorios
+        </button>
+        <button 
+          type="button" 
+          (click)="setActiveTab('emails')" 
+          [ngClass]="activeTab() === 'emails' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+          class="px-4 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          Plantillas de Correo
+        </button>
+      </div>
+    </div>
+    
+    @if (superAnalytics() && activeTab() === 'all') {
+      <div class="flex flex-col gap-6 animate-in fade-in duration-150">
+        <!-- Hero Header: Nuvex SaaS Core & Estado de Infraestructura -->
+        <div class="rounded-[32px] bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-6 sm:p-8 border border-slate-800 shadow-md relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 w-fit text-[11px] font-bold tracking-wider uppercase text-purple-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Nuvex SaaS Core • Control Multi-Tenant</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                Vista Global & Centro de Mando
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Monitoreo transversal de salones, volumen transaccional de citas, recaudos por Nequi/Pasarelas y salud de la infraestructura multi-inquilino en tiempo real.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Hora Servidor (COT)</span>
+                <span class="text-xs font-mono font-bold text-slate-100">{{ superAnalytics()!.infrastructure?.server_time || 'Sincronizando...' }}</span>
+              </div>
+              <button 
+                type="button" 
+                (click)="openCreateTenantModal()"
+                class="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold transition-all shadow-md shadow-purple-900/30 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Registrar Salón
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Tarjetas KPI Nuvex Modern Curve UI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Salones Activos -->
+          <div class="p-6 rounded-[28px] bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between hover:shadow-sm transition-shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Salones en Red</span>
+              <div class="w-9 h-9 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-100">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl font-black text-slate-900 tracking-tight">
+                {{ superAnalytics()!.active_tenants_count }} <span class="text-base font-medium text-slate-400">/ {{ superAnalytics()!.tenants_count }}</span>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>{{ ((superAnalytics()!.active_tenants_count / (superAnalytics()!.tenants_count || 1)) * 100).toFixed(0) }}% salones operativos</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Citas Gestionadas -->
+          <div class="p-6 rounded-[28px] bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between hover:shadow-sm transition-shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Citas Totales</span>
+              <div class="w-9 h-9 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl font-black text-slate-900 tracking-tight">
+                {{ superAnalytics()!.total_appointments }}
+              </div>
+              <div class="mt-1 text-[11px] font-semibold text-blue-600">
+                {{ superAnalytics()!.confirmed_appointments_count || 0 }} confirmadas con anticipo
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Abonos Recaudados (COP) -->
+          <div class="p-6 rounded-[28px] bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between hover:shadow-sm transition-shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Abonos Recaudados</span>
+              <div class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl font-black text-emerald-600 tracking-tight">
+                {{ formatCurrency(superAnalytics()!.total_deposits || 0) }}
+              </div>
+              <div class="mt-1 text-[11px] font-semibold text-slate-500">
+                Facturación red: {{ formatCurrency(superAnalytics()!.total_revenue) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Catálogo de Servicios -->
+          <div class="p-6 rounded-[28px] bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between hover:shadow-sm transition-shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Servicios en Red</span>
+              <div class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879a3 3 0 11-4.242-4.242L10.758 7.758M5 19l4-4" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl font-black text-slate-900 tracking-tight">
+                {{ superAnalytics()!.total_services || 0 }}
+              </div>
+              <div class="mt-1 text-[11px] font-semibold text-slate-400">
+                Opciones de belleza y estética activas
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila Media: Spotlight Card (Salud Ecosistema) + Directorio de Salones -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Spotlight Card Oscuro: Salud del Ecosistema Nuvex (5 cols) -->
+          <div class="lg:col-span-5 rounded-[32px] bg-slate-900 text-white p-6 border border-slate-800 shadow-md flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div>
+                  <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Infraestructura Core</span>
+                  <h3 class="text-base font-bold text-white mt-0.5">Salud del Ecosistema Nuvex</h3>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Online
+                </span>
+              </div>
+
+              <!-- Matriz de Indicadores de Salud -->
+              <div class="py-4 space-y-3.5">
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2 text-slate-300">
+                    <span class="w-2 h-2 rounded-full" [ngClass]="superAnalytics()!.infrastructure?.db_connected ? 'bg-emerald-400' : 'bg-rose-500'"></span>
+                    <span class="font-medium">Base de Datos MySQL (PDO)</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-semibold" [ngClass]="superAnalytics()!.infrastructure?.db_connected ? 'text-emerald-400' : 'text-rose-400'">
+                    {{ superAnalytics()!.infrastructure?.db_connected ? 'Conectada' : 'Desconectada' }}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="font-medium">Gateway WhatsApp Notificador</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-semibold text-emerald-400">
+                    {{ superAnalytics()!.infrastructure?.whatsapp_gateway || 'Meta Cloud API' }}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2 text-slate-300">
+                    <span class="w-2 h-2 rounded-full" [ngClass]="reminderSettings()?.is_enabled ? 'bg-emerald-400' : 'bg-amber-400'"></span>
+                    <span class="font-medium">Cron de Recordatorios (24h)</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-semibold" [ngClass]="reminderSettings()?.is_enabled ? 'text-emerald-400' : 'text-amber-400'">
+                    {{ reminderSettings()?.is_enabled ? ('Activo (' + (reminderTime() | time12h) + ' COT)') : 'Desactivado' }}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                    <span class="font-medium">Aislamiento Multi-Tenant</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-semibold text-purple-300">
+                    100% Blindado (TenantScope)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accesos rápidos a micro-servicios -->
+            <div class="pt-4 border-t border-slate-800 flex items-center gap-2 relative z-10">
+              <button 
+                type="button" 
+                (click)="setActiveTab('reminders')" 
+                class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition-colors cursor-pointer text-center"
+              >
+                Configurar Recordatorios
+              </button>
+              <button 
+                type="button" 
+                (click)="setActiveTab('emails')" 
+                class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition-colors cursor-pointer text-center"
+              >
+                Plantillas Transaccionales
+              </button>
+            </div>
+          </div>
+
+          <!-- Directorio de Salones Destacados (7 cols) -->
+          <div class="lg:col-span-7 rounded-[32px] bg-white border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Salones Activos en la Red</h3>
+                  <p class="text-xs text-slate-400">Inquilinos con mayor actividad y volumen de agenda</p>
+                </div>
+                <button 
+                  type="button" 
+                  (click)="setActiveTab('tenants')" 
+                  class="text-xs font-bold text-purple-600 hover:text-purple-700 cursor-pointer flex items-center gap-1"
+                >
+                  Ver todos ({{ superTenants().length }})
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Lista de Salones en Cards Suaves -->
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @for (t of (superAnalytics()!.top_tenants || superTenants().slice(0, 4)); track t.id) {
+                  <div class="p-3.5 rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div 
+                        class="w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs text-white shadow-2xs flex-shrink-0"
+                        [style.background-color]="t.primary_color || '#7c3aed'"
+                      >
+                        {{ t.name.charAt(0).toUpperCase() }}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-900 truncate">{{ t.name }}</div>
+                        <div class="text-[11px] text-slate-400 truncate">
+                          {{ t.city || 'Bogotá' }} · <span class="font-mono text-purple-600">{{ t.slug }}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200/60">
+                        {{ t.appointments_count || 0 }} citas
+                      </span>
+                      <button 
+                        type="button" 
+                        (click)="openEditTenantModal(t)" 
+                        class="text-[10.5px] font-semibold text-slate-500 hover:text-purple-600 transition-colors cursor-pointer"
+                      >
+                        Gestionar
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Resumen de cobertura territorial -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+              <span>Aislamiento por Subdominio y Base de Datos Transaccional</span>
+              <button 
+                type="button" 
+                (click)="openCreateTenantModal()" 
+                class="font-bold text-purple-600 hover:text-purple-700 cursor-pointer"
+              >
+                + Nuevo Salón
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feed Global de Actividad Reciente de Reservas -->
+        <div class="rounded-[32px] bg-white border border-slate-200/80 p-6 shadow-xs flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Feed Transversal de Reservas Recientes</h2>
+              <p class="text-xs text-slate-400">Últimas citas registradas en tiempo real a lo largo de toda la red multi-tenant</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 self-start sm:self-auto">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              {{ superAnalytics()!.recent_appointments?.length || 0 }} reservas monitoreadas
+            </span>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-2xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">ID / Código</th>
+                  <th class="p-3.5">Salón & Negocio</th>
+                  <th class="p-3.5">Clienta</th>
+                  <th class="p-3.5">Servicio</th>
+                  <th class="p-3.5">Fecha & Hora</th>
+                  <th class="p-3.5 text-right">Abono / Total</th>
+                  <th class="p-3.5 text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @if (superAnalytics()!.recent_appointments && superAnalytics()!.recent_appointments!.length > 0) {
+                  @for (apt of superAnalytics()!.recent_appointments!; track apt.id) {
+                    <tr class="hover:bg-slate-50/60 transition-colors">
+                      <td class="p-3.5 font-mono font-bold text-purple-700">
+                        #{{ apt.appointment_number || ('PA-' + apt.id) }}
+                      </td>
+                      <td class="p-3.5">
+                        <div class="flex items-center gap-2">
+                          @if (apt.tenant?.primary_color) {
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" [style.background-color]="apt.tenant?.primary_color"></span>
+                          }
+                          <div>
+                            <div class="font-bold text-slate-900">{{ apt.tenant?.name || 'Salón Principal' }}</div>
+                            <div class="text-[10.5px] text-slate-400">{{ apt.tenant?.city || 'Colombia' }}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="p-3.5">
+                        <div class="font-semibold text-slate-800">{{ apt.client_name }}</div>
+                        <div class="text-[10.5px] font-mono text-slate-400">{{ apt.client_phone || 'Sin WhatsApp' }}</div>
+                      </td>
+                      <td class="p-3.5">
+                        <span class="font-medium text-slate-700">{{ apt.service?.name || 'Servicio General' }}</span>
+                      </td>
+                      <td class="p-3.5 whitespace-nowrap">
+                        <div class="font-semibold text-slate-800">{{ apt.appointment_date }}</div>
+                        <div class="text-[10.5px] font-mono text-slate-400">{{ apt.start_time | time12h }}</div>
+                      </td>
+                      <td class="p-3.5 text-right whitespace-nowrap">
+                        <div class="font-bold text-emerald-600">{{ formatCurrency(apt.deposit_paid || 0) }}</div>
+                        <div class="text-[10.5px] text-slate-400">Total: {{ formatCurrency(apt.total_amount || 0) }}</div>
+                      </td>
+                      <td class="p-3.5 text-center">
+                        <span 
+                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
+                          [ngClass]="getAppointmentStatusBadge(apt.status).class"
+                        >
+                          {{ getAppointmentStatusBadge(apt.status).label }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                } @else {
+                  <tr>
+                    <td colspan="7" class="p-8 text-center text-slate-400">
+                      No se registran citas recientes en la plataforma en este momento.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TABLA DE SALONES (EMPRESAS & SALONES) -->
+    @if (activeTab() === 'tenants') {
+      <div class="bg-white rounded-[32px] border border-slate-200/80 shadow-xs p-6 flex flex-col gap-4 animate-in fade-in duration-150">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Salones / Negocios Registrados</h2>
+            <p class="text-xs text-slate-500">Gestión de inquilinos multi-tenant de la infraestructura Nuvex</p>
+          </div>
+          <button (click)="openCreateTenantModal()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer">
+            + Registrar Salón
+          </button>
+        </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="p-3.5">Salón & Negocio</th>
+                    <th class="p-3.5">Ubicación & Contacto</th>
+                    <th class="p-3.5">Plan SaaS</th>
+                    <th class="p-3.5 text-center">Citas / Cuota</th>
+                    <th class="p-3.5 text-center">Canal WhatsApp</th>
+                    <th class="p-3.5 text-center">Estado</th>
+                    <th class="p-3.5 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (t of superTenants(); track t.id) {
+                    <tr class="hover:bg-slate-50/60 transition-colors">
+                      <td class="p-3.5">
+                        <div class="flex items-center gap-2.5">
+                          @if (t.primary_color) {
+                            <span class="w-3 h-3 rounded-full flex-shrink-0" [style.background-color]="t.primary_color"></span>
+                          }
+                          <div>
+                            <div class="font-bold text-slate-900">{{ t.name }}</div>
+                            <div class="text-[11px] text-slate-400 font-normal">
+                              {{ t.business_type || 'Estudio de Belleza' }} · <span class="font-mono text-purple-600">{{ t.slug }}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="p-3.5">
+                        <div class="font-medium text-slate-800">{{ t.city || 'Bogotá' }}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">
+                          {{ t.whatsapp_number || t.phone || 'Sin teléfono' }}
+                        </div>
+                      </td>
+                      <td class="p-3.5">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
+                          [ngClass]="{
+                            'bg-indigo-50 text-indigo-700 border border-indigo-200': t.plan_name === 'SaaS Enterprise Nuvex',
+                            'bg-purple-50 text-purple-700 border border-purple-200': t.plan_name === 'Pro Salon',
+                            'bg-slate-100 text-slate-700 border border-slate-200': !t.plan_name || t.plan_name === 'Starter Salon'
+                          }">
+                          {{ t.plan_name || 'Pro Salon' }}
+                        </span>
+                      </td>
+                      <td class="p-3.5 text-center">
+                        <div class="font-bold text-slate-900">{{ t.appointments_count || 0 }}</div>
+                        <div class="text-[10px] text-slate-400">tope: {{ t.max_appointments_per_month || 500 }}</div>
+                      </td>
+                      <td class="p-3.5 text-center">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold"
+                          [ngClass]="t.whatsapp_driver ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'">
+                          @if (t.whatsapp_driver === 'meta') {
+                            <span>Meta Cloud</span>
+                          } @else if (t.whatsapp_driver === 'evolution') {
+                            <span>Evolution</span>
+                          } @else if (t.whatsapp_driver === 'log') {
+                            <span>Modo Log</span>
+                          } @else {
+                            <span>Sin configurar</span>
+                          }
+                        </span>
+                      </td>
+                      <td class="p-3.5 text-center">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
+                          [ngClass]="t.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
+                          <span class="w-1.5 h-1.5 rounded-full" [ngClass]="t.is_active ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                          {{ t.is_active ? 'Activo' : 'Suspendido' }}
+                        </span>
+                      </td>
+                      <td class="p-3.5 text-right whitespace-nowrap">
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button (click)="openEditTenantModal(t)" class="px-2.5 py-1 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer transition-colors">
+                            Editar
+                          </button>
+                          <button (click)="toggleTenantStatus(t)" class="px-2.5 py-1 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-100 cursor-pointer transition-colors"
+                            [ngClass]="t.is_active ? 'text-rose-600 hover:border-rose-200 hover:bg-rose-50' : 'text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50'">
+                            {{ t.is_active ? 'Suspender' : 'Activar' }}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- TABLA DE USUARIOS (SISTEMA & PLATAFORMA) -->
+        @if (activeTab() === 'users') {
+          <div class="bg-white rounded-[32px] border border-slate-200/80 shadow-xs p-6 flex flex-col gap-4 animate-in fade-in duration-150">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Usuarios de Plataforma</h2>
+                <p class="text-xs text-slate-500">Cuentas administrativas y roles de acceso global</p>
+              </div>
+              <button (click)="openCreateUserModal()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer">
+                + Crear Usuario
+              </button>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="p-3.5">Nombre</th>
+                    <th class="p-3.5">Email</th>
+                    <th class="p-3.5">Rol</th>
+                    <th class="p-3.5">Salón Asignado</th>
+                    <th class="p-3.5 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (u of superUsers(); track u.id) {
+                    <tr class="hover:bg-slate-50/60">
+                      <td class="p-3.5 font-bold text-slate-900">{{ u.name }}</td>
+                      <td class="p-3.5 text-slate-500">{{ u.email }}</td>
+                      <td class="p-3.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" [ngClass]="u.role === 'SUPER_ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-800'">
+                          {{ u.role }}
+                        </span>
+                      </td>
+                      <td class="p-3.5 text-slate-500">{{ u.tenant_name }}</td>
+                      <td class="p-3.5 text-right whitespace-nowrap">
+                        <button (click)="openEditUserModal(u)" class="px-2.5 py-1 rounded-xl text-purple-600 hover:bg-purple-50 text-xs font-semibold cursor-pointer transition-colors">
+                          Editar
+                        </button>
+                        @if (u.role !== 'SUPER_ADMIN') {
+                          <button (click)="deleteSuperUser(u.id)" class="px-2.5 py-1 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer transition-colors">
+                            Eliminar
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- SECCIÓN: HORARIO Y AUTOMATIZACIÓN DE RECORDATORIOS -->
+        @if (activeTab() === 'reminders') {
+          <div class="flex flex-col gap-6 animate-in fade-in duration-150">
+            
+            <!-- Banner de Estado Global -->
+            <div class="p-6 rounded-[28px] bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4" style="border-left: 5px solid #0d9488;">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-slate-900">Programador de Notificaciones de Citas</h3>
+                    @if (reminderSettings()?.is_enabled) {
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Servicio Activo
+                      </span>
+                    } @else {
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                        En Pausa
+                      </span>
+                    }
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Hora programada: <strong class="text-teal-700 font-bold">{{ (reminderSettings()?.reminder_time || '10:00') | time12h }} (Hora Colombia)</strong> &bull; Zona horaria: America/Bogota (UTC-5)
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span>🗓️ L-V:</span> Citas del día siguiente
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      <span>🗓️ Sábados:</span> Siguiente día hábil (Lunes / Martes festivo)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-6 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+                <div class="text-left md:text-right pr-4 md:border-r md:border-slate-200">
+                  <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Mañana (L-V)</span>
+                  <span class="text-lg font-black text-slate-900">{{ reminderSettings()?.total_tomorrow_count || 0 }} citas</span>
+                  <span class="text-xs text-amber-600 block font-semibold">({{ reminderSettings()?.pending_tomorrow_count || 0 }} pendientes)</span>
+                </div>
+                <div class="text-left md:text-right">
+                  <span class="text-[11px] uppercase tracking-wider text-indigo-500 font-bold block">Siguiente Hábil (Sábados)</span>
+                  <span class="text-lg font-black text-indigo-950">{{ reminderSettings()?.next_business_day_info?.total_count || 0 }} citas</span>
+                  <span class="text-xs text-indigo-600 block font-semibold">
+                    {{ reminderSettings()?.next_business_day_info?.day_name }}
+                    @if (reminderSettings()?.next_business_day_info?.is_monday_holiday) {
+                      <span class="text-purple-600 font-bold">(Lunes festivo: {{ reminderSettings()?.next_business_day_info?.holiday_name }})</span>
+                    }
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel de Programaciones Duales Activas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Cron Lunes a Viernes -->
+              <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/60 to-white border border-emerald-200/80 shadow-2xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black uppercase tracking-wider text-emerald-900">1. Programador Lunes a Viernes</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Día Siguiente</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    Corre diariamente de Lunes a Viernes a las <strong class="text-emerald-800 font-bold">{{ (reminderSettings()?.reminder_time || '10:00') | time12h }}</strong>. Valida y despacha recordatorios para las citas del día siguiente (Martes a Sábado).
+                  </p>
+                  <div class="mt-2 text-[11px] font-mono text-emerald-700 bg-emerald-100/50 px-2.5 py-1 rounded-md inline-block">
+                    php artisan appointments:send-reminders --target=tomorrow
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cron Sábados -->
+              <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-50/60 to-white border border-indigo-200/80 shadow-2xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black uppercase tracking-wider text-indigo-900">2. Programador de Sábados</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Siguiente Hábil</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    Corre únicamente los Sábados a las <strong class="text-indigo-800 font-bold">{{ (reminderSettings()?.reminder_time || '10:00') | time12h }}</strong>. Valida citas del Lunes o salta automáticamente al Martes si el lunes es festivo por Ley Emiliani.
+                  </p>
+                  <div class="mt-2 text-[11px] font-mono text-indigo-700 bg-indigo-100/50 px-2.5 py-1 rounded-md inline-block">
+                    php artisan appointments:send-reminders --target=next-business-day
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cuadrícula 2 Columnas -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+              <!-- Columna 1: Horario Diario de Envío Automático -->
+              <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between gap-5">
+                <div>
+                  <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <svg class="w-5 h-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Horario Diario de Envío Automático
+                    </h3>
+                  </div>
+
+                  <div class="space-y-4">
+                    <!-- Toggle Activo -->
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                      <div>
+                        <label class="text-xs font-bold text-slate-800 cursor-pointer">
+                          Habilitar recordatorios automáticos (Cron WhatsApp)
+                        </label>
+                        <p class="text-[11px] text-slate-500">Si se desactiva, el cron no disparará recordatorios de citas en segundo plano.</p>
+                      </div>
+                      <label class="relative inline-flex items-center cursor-pointer">
+                        <input 
+                          type="checkbox" 
+                          [checked]="isReminderEnabled()" 
+                          (change)="isReminderEnabled.set(!isReminderEnabled())" 
+                          class="sr-only peer"
+                        >
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
+                      </label>
+                    </div>
+
+                    <!-- Toggle Notificaciones por Correo -->
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <label class="text-xs font-bold text-slate-800 cursor-pointer">
+                            Notificaciones Transaccionales por Email
+                          </label>
+                          @if (!isMailNotificationsEnabled()) {
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Desactivado (Solo WhatsApp)</span>
+                          }
+                        </div>
+                        <p class="text-[11px] text-slate-500">Al desactivar, el sistema no intentará enviar correos ni generará errores SMTP. El canal oficial es WhatsApp Meta.</p>
+                      </div>
+                      <label class="relative inline-flex items-center cursor-pointer">
+                        <input 
+                          type="checkbox" 
+                          [checked]="isMailNotificationsEnabled()" 
+                          (change)="isMailNotificationsEnabled.set(!isMailNotificationsEnabled())" 
+                          class="sr-only peer"
+                        >
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                      </label>
+                    </div>
+
+                    <!-- Input de Hora -->
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Hora de Disparo (Formato 24h — HH:mm)
+                      </label>
+                      <input 
+                        type="time" 
+                        [ngModel]="reminderTime()" 
+                        (ngModelChange)="reminderTime.set($event)"
+                        class="w-full text-base font-black text-slate-800 bg-white border border-slate-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 shadow-2xs" 
+                        required 
+                      />
+                    </div>
+
+                    <!-- Presets Rápidos -->
+                    <div>
+                      <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Horas frecuentes sugeridas:
+                      </span>
+                      <div class="flex flex-wrap gap-2">
+                        @for (preset of ['08:00', '09:00', '10:00', '11:00', '14:00', '16:00']; track preset) {
+                          <button 
+                            type="button" 
+                            (click)="setTimePreset(preset)"
+                            [ngClass]="reminderTime() === preset ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+                            class="px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer"
+                          >
+                            {{ preset }}
+                          </button>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Explicación -->
+                    <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100 text-[11px] text-teal-800 leading-relaxed">
+                      <strong>¿Cómo funciona?</strong> Cada día a las <strong>{{ reminderTime() | time12h }}</strong>, el contenedor del programador (scheduler) busca las citas confirmadas o pendientes de confirmación para el día siguiente y envía el recordatorio por WhatsApp con el enlace de confirmación en 1 toque.
+                    </div>
+                  </div>
+                </div>
+
+                <button 
+                  type="button" 
+                  (click)="saveReminderSettings()"
+                  [disabled]="isSavingReminder()"
+                  class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  @if (isSavingReminder()) {
+                    <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    Guardando horario...
+                  } @else {
+                    Guardar Horario de Recordatorios
+                  }
+                </button>
+              </div>
+
+              <!-- Columna 2: Disparo Manual Inmediato -->
+              <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between gap-5">
+                <div>
+                  <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                      Disparo Manual Inmediato
+                    </h3>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Bajo Demanda
+                    </span>
+                  </div>
+
+                  <div class="space-y-4">
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                      Permite forzar la ejecución del proceso en este momento para verificar los envíos de WhatsApp sin esperar a la hora automática del cron.
+                    </p>
+
+                    <!-- Input Fecha con Presets Rápidos -->
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                          Fecha de citas a procesar:
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                          <button 
+                            type="button" 
+                            (click)="setManualDatePreset('tomorrow')"
+                            class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                          >
+                            📅 Mañana
+                          </button>
+                          <button 
+                            type="button" 
+                            (click)="setManualDatePreset('next_business_day')"
+                            class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer"
+                          >
+                            🗓️ Siguiente Hábil
+                          </button>
+                        </div>
+                      </div>
+                      <input 
+                        type="date" 
+                        [ngModel]="manualDate()" 
+                        (ngModelChange)="manualDate.set($event)"
+                        class="w-full text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-2xs" 
+                        required 
+                      />
+                      <span class="text-[11px] text-slate-400 mt-1 block">
+                        Lunes a Viernes evalúa mañana. Sábados evalúa el siguiente día hábil (Lunes o Martes si hay festivo).
+                      </span>
+                    </div>
+
+                    <!-- Checkbox Forzar -->
+                    <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                      <input 
+                        type="checkbox" 
+                        id="manualForceCheck" 
+                        [checked]="manualForce()" 
+                        (change)="manualForce.set(!manualForce())"
+                        class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4" 
+                      />
+                      <label for="manualForceCheck" class="text-xs text-slate-700 cursor-pointer font-medium">
+                        Forzar reenvío incluso a citas que ya recibieron recordatorio previo
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <button 
+                    type="button" 
+                    (click)="triggerManualExecution()"
+                    [disabled]="isExecutingManual()"
+                    class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    @if (isExecutingManual()) {
+                      <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                      </svg>
+                      Procesando recordatorios...
+                    } @else {
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Ejecutar Recordatorios Ahora
+                    }
+                  </button>
+
+                  @if (manualOutput()) {
+                    <div class="mt-3 p-3 rounded-2xl bg-slate-900 text-cyan-300 font-mono text-[11px] leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap">
+                      {{ manualOutput() }}
+                    </div>
+                  }
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tabla Inferior: Historial de Ejecuciones del Job (Paginado) -->
+            <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-6 flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Historial de Ejecuciones del Job</h3>
+                  <p class="text-xs text-slate-500">Registro auditable de cada corrida automática (Cron) y disparo manual del programador de recordatorios</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Filtro por origen -->
+                  <div class="inline-flex items-center p-1 rounded-xl bg-slate-100/90 border border-slate-200/70 text-[11px] font-semibold">
+                    <button
+                      type="button"
+                      (click)="changeRunsSourceFilter('')"
+                      [ngClass]="runsSourceFilter() === '' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                      class="px-2.5 py-1 rounded-lg transition-all cursor-pointer"
+                    >
+                      Todas
+                    </button>
+                    <button
+                      type="button"
+                      (click)="changeRunsSourceFilter('cron')"
+                      [ngClass]="runsSourceFilter() === 'cron' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                      class="px-2.5 py-1 rounded-lg transition-all cursor-pointer"
+                    >
+                      Cron
+                    </button>
+                    <button
+                      type="button"
+                      (click)="changeRunsSourceFilter('manual')"
+                      [ngClass]="runsSourceFilter() === 'manual' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                      class="px-2.5 py-1 rounded-lg transition-all cursor-pointer"
+                    >
+                      Manual
+                    </button>
+                  </div>
+
+                  <!-- Tamaño de página -->
+                  <select
+                    [ngModel]="runsPerPage()"
+                    (ngModelChange)="changeRunsPerPage($event)"
+                    aria-label="Filas por página"
+                    class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  >
+                    <option [ngValue]="5">5 / pág</option>
+                    <option [ngValue]="10">10 / pág</option>
+                    <option [ngValue]="20">20 / pág</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    (click)="loadReminderJobRuns(runsPage())"
+                    [disabled]="isLoadingRuns()"
+                    class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" [class.animate-spin]="isLoadingRuns()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Actualizar
+                  </button>
+                </div>
+              </div>
+
+              @if (isLoadingRuns() && !reminderJobRuns().length) {
+                <div class="py-12 flex flex-col items-center justify-center gap-2 text-slate-400 text-xs">
+                  <svg class="animate-spin h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  <span>Cargando historial de ejecuciones...</span>
+                </div>
+              } @else if (!reminderJobRuns().length) {
+                <div class="py-12 text-center text-slate-400 text-xs">
+                  Aún no existen ejecuciones registradas del job de recordatorios para el filtro seleccionado.
+                </div>
+              } @else {
+                <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                      <tr>
+                        <th class="p-3.5">Ejecución</th>
+                        <th class="p-3.5">Origen</th>
+                        <th class="p-3.5">Fecha Objetivo & Criterio</th>
+                        <th class="p-3.5 text-center">Resumen</th>
+                        <th class="p-3.5 text-center">Estado & Duración</th>
+                        <th class="p-3.5 text-right">Notificaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      @for (run of reminderJobRuns(); track run.id) {
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                          <td class="p-3.5 whitespace-nowrap">
+                            <div class="font-bold text-slate-900 font-mono">#{{ run.id }}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">{{ run.started_at || '—' }}</div>
+                            @if (run.triggered_by) {
+                              <div class="text-[10.5px] text-slate-400 mt-0.5">Por {{ run.triggered_by.name }}</div>
+                            }
+                          </td>
+
+                          <td class="p-3.5 whitespace-nowrap">
+                            <div class="flex flex-col items-start gap-1">
+                              @if (run.trigger_source === 'cron') {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                  {{ getTriggerSourceLabel(run.trigger_source) }}
+                                </span>
+                              } @else if (run.trigger_source === 'manual') {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                  {{ getTriggerSourceLabel(run.trigger_source) }}
+                                </span>
+                              } @else {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                                  {{ getTriggerSourceLabel(run.trigger_source) }}
+                                </span>
+                              }
+
+                              @if (run.forced) {
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                  Reenvío forzado
+                                </span>
+                              }
+                            </div>
+                          </td>
+
+                          <td class="p-3.5 max-w-xs">
+                            <div class="flex items-center gap-2">
+                              <span class="font-bold text-slate-800 font-mono">{{ run.target_date || '—' }}</span>
+                              <span class="text-[10.5px] font-semibold text-slate-500 px-2 py-0.5 rounded-md bg-slate-100">
+                                {{ getTargetModeLabel(run.target_mode) }}
+                              </span>
+                            </div>
+                            @if (run.criterion) {
+                              <div class="text-[11px] text-slate-500 mt-1 line-clamp-1" [title]="run.criterion">
+                                {{ run.criterion }}
+                              </div>
+                            }
+                          </td>
+
+                          <td class="p-3.5 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200/80 font-mono text-[11px]">
+                              <span class="text-slate-600" title="Citas evaluadas">
+                                <strong class="text-slate-900">{{ run.total_found }}</strong> eval
+                              </span>
+                              <span class="text-slate-300">/</span>
+                              <span class="text-emerald-700" title="Notificaciones enviadas">
+                                <strong>{{ run.sent_count }}</strong> env
+                              </span>
+                              @if (run.failed_count > 0) {
+                                <span class="text-slate-300">/</span>
+                                <span class="text-rose-600" title="Envíos fallidos">
+                                  <strong>{{ run.failed_count }}</strong> fall
+                                </span>
+                              }
+                            </div>
+                          </td>
+
+                          <td class="p-3.5 text-center whitespace-nowrap">
+                            <div class="flex flex-col items-center gap-1">
+                              @if (run.status === 'completed') {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                  Completada
+                                </span>
+                              } @else if (run.status === 'running') {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                  En curso
+                                </span>
+                              } @else {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200" [title]="run.error_message || 'Error en ejecución'">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                  Fallida
+                                </span>
+                              }
+                              <span class="text-[10.5px] font-mono text-slate-400">
+                                {{ formatDuration(run.duration_ms) }}
+                              </span>
+                            </div>
+                          </td>
+
+                          <td class="p-3.5 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              (click)="openRunNotificationsModal(run)"
+                              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border"
+                              [ngClass]="run.notifications_count > 0
+                                ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-2xs'
+                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'"
+                            >
+                              <span>Ver notificaciones</span>
+                              <span
+                                class="px-1.5 py-0.5 rounded-md text-[10px] font-bold font-mono"
+                                [ngClass]="run.notifications_count > 0 ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'"
+                              >
+                                {{ run.notifications_count }}
+                              </span>
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Controles de Paginación del Historial de Ejecuciones -->
+                @if (runsMeta(); as meta) {
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-500">
+                    <div>
+                      @if (meta.total > 0) {
+                        Mostrando <span class="font-semibold text-slate-800">{{ meta.from }}</span>–<span class="font-semibold text-slate-800">{{ meta.to }}</span> de <span class="font-semibold text-slate-800">{{ meta.total }}</span> ejecuciones
+                      } @else {
+                        0 ejecuciones registradas
+                      }
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        (click)="changeRunsPage(meta.current_page - 1)"
+                        [disabled]="meta.current_page <= 1 || isLoadingRuns()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      >
+                        Anterior
+                      </button>
+
+                      @for (p of getVisiblePages(meta); track p) {
+                        <button
+                          type="button"
+                          (click)="changeRunsPage(p)"
+                          [disabled]="isLoadingRuns()"
+                          [ngClass]="p === meta.current_page
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
+                          class="min-w-[32px] h-8 px-2 rounded-xl border font-semibold cursor-pointer transition-colors"
+                        >
+                          {{ p }}
+                        </button>
+                      }
+
+                      <button
+                        type="button"
+                        (click)="changeRunsPage(meta.current_page + 1)"
+                        [disabled]="meta.current_page >= meta.last_page || isLoadingRuns()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      >
+                        Siguiente
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+
+          </div>
+        }
+
+        <!-- PESTAÑA: PLANTILLAS DE CORREO ELECTRÓNICO (SUPERADMIN) -->
+        @if (activeTab() === 'emails') {
+          <div class="flex flex-col gap-6 animate-in fade-in duration-150">
+
+            <!-- Banner de Estado del Servidor SMTP -->
+            <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center border shadow-2xs"
+                  [ngClass]="emailTemplatesData()?.smtp?.is_configured ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-sm text-slate-900">Servidor Transaccional SMTP</h3>
+                    @if (emailTemplatesData()?.smtp?.is_configured) {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        ✓ Conectado & Operativo
+                      </span>
+                    } @else {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                        ⚠️ Pendiente Configuración
+                      </span>
+                    }
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">
+                    Host: <span class="font-mono text-slate-600">{{ emailTemplatesData()?.smtp?.host || 'smtp.gmail.com' }}:{{ emailTemplatesData()?.smtp?.port || 587 }}</span> · 
+                    Cifrado: <span class="font-mono text-slate-600">{{ (emailTemplatesData()?.smtp?.encryption || 'tls') | uppercase }}</span> · 
+                    Remitente: <span class="font-mono text-slate-600">{{ emailTemplatesData()?.smtp?.from_address || 'notificaciones@nuvex-tecnologia.com' }}</span>
+                  </p>
+                </div>
+              </div>
+
+              <button 
+                type="button" 
+                (click)="loadEmailTemplates()" 
+                class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Actualizar Catálogo
+              </button>
+            </div>
+
+            <!-- Panel Dividido: [Catálogo y Parámetros] [Visor en Vivo] -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+              <!-- Columna Izquierda: Catálogo de Plantillas y Disparo de Prueba (5 cols) -->
+              <div class="lg:col-span-5 flex flex-col gap-5">
+
+                <!-- Catálogo de 4 Plantillas Oficiales -->
+                <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-5 flex flex-col gap-3">
+                  <div class="border-b border-slate-100 pb-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Catálogo de Plantillas Transaccionales</h4>
+                    <p class="text-[11px] text-slate-400">Selecciona un modelo para previsualizar su diseño y contenido dinámico.</p>
+                  </div>
+
+                  <div class="flex flex-col gap-2.5">
+                    @for (tpl of emailTemplatesData()?.templates; track tpl.id) {
+                      <button 
+                        type="button" 
+                        (click)="selectEmailTemplate(tpl.id)"
+                        [ngClass]="selectedTemplateKey() === tpl.id ? 'border-purple-600 bg-purple-50/40 ring-2 ring-purple-600/10 shadow-xs' : 'border-slate-200/90 hover:border-slate-300 bg-white'"
+                        class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-1.5"
+                      >
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-bold text-xs text-slate-900">{{ tpl.title }}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                            [ngClass]="{
+                              'bg-amber-100 text-amber-800': tpl.badge_color === 'amber',
+                              'bg-teal-100 text-teal-800': tpl.badge_color === 'teal',
+                              'bg-blue-100 text-blue-800': tpl.badge_color === 'blue',
+                              'bg-emerald-100 text-emerald-800': tpl.badge_color === 'emerald'
+                            }">
+                            {{ tpl.badge }}
+                          </span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 line-clamp-2">
+                          {{ tpl.description }}
+                        </div>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <!-- Detalle y Variables de la Plantilla Seleccionada -->
+                @if (selectedEmailTemplate) {
+                  <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-5 flex flex-col gap-4">
+                    <div class="border-b border-slate-100 pb-2">
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Detalles & Reglas de Disparo</h4>
+                      <p class="text-[11px] text-slate-400">Información del evento y destinatario programado.</p>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Destinatario</span>
+                        <div class="font-semibold text-slate-800">{{ selectedEmailTemplate!.recipient }}</div>
+                      </div>
+
+                      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Evento Disparador</span>
+                        <div class="text-slate-600 leading-relaxed">{{ selectedEmailTemplate!.trigger }}</div>
+                      </div>
+
+                      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Asunto de Ejemplo</span>
+                        <div class="font-medium text-purple-900 font-mono text-[11px]">{{ selectedEmailTemplate!.subject_example }}</div>
+                      </div>
+                    </div>
+
+                    <!-- Variables Dinámicas Disponibles -->
+                    <div>
+                      <span class="block text-xs font-bold text-slate-700 mb-2">Variables Inyectadas en Plantilla</span>
+                      <div class="flex flex-col gap-1.5">
+                        @for (vKey of (selectedEmailTemplate!.variables | keyvalue); track vKey.key) {
+                          <div class="flex items-start gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px]">
+                            <span class="px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800 font-mono font-bold">{{ vKey.key }}</span>
+                            <span class="text-slate-600 flex-1">{{ vKey.value }}</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+
+                <!-- Sandbox de Envío de Correo de Prueba -->
+                <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-xs p-5 flex flex-col gap-4">
+                  <div class="border-b border-slate-100 pb-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Sandbox de Prueba en Vivo</h4>
+                    <p class="text-[11px] text-slate-400">Despacha esta plantilla a un correo real usando datos de una cita existente.</p>
+                  </div>
+
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-semibold mb-1 text-slate-700">Cita de Referencia (Datos de Muestra)</label>
+                      <select 
+                        (change)="onSelectAppointmentForPreview($event)"
+                        [value]="selectedAppointmentId() || ''"
+                        class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                      >
+                        <option [value]="''">Datos de Demostración (Mock)</option>
+                        @for (apt of emailTemplatesData()?.recent_appointments; track apt.id) {
+                          <option [value]="apt.id">{{ apt.label }}</option>
+                        }
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold mb-1 text-slate-700">Correo Electrónico de Destino</label>
+                      <input 
+                        type="email" 
+                        [(ngModel)]="testEmailAddress" 
+                        placeholder="tu-correo@ejemplo.com" 
+                        class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                      />
+                    </div>
+
+                    <button 
+                      type="button" 
+                      (click)="sendTestEmail()"
+                      [disabled]="isSendingTestEmail()"
+                      class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                    >
+                      @if (isSendingTestEmail()) {
+                        <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        Despachando correo de prueba...
+                      } @else {
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                        Enviar Correo de Prueba
+                      }
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Columna Derecha: Previsualizador en Vivo (7 cols) -->
+              <div class="lg:col-span-7 flex flex-col gap-4">
+
+                <!-- Barra de Herramientas del Previsualizador -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700">Vista Previa:</span>
+                    <span class="text-xs text-purple-700 font-mono font-medium truncate max-w-xs" [title]="previewSubject()">
+                      {{ previewSubject() || 'Cargando asunto...' }}
+                    </span>
+                  </div>
+
+                  <!-- Selector de Dispositivo (Desktop vs Móvil) -->
+                  <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                    <button 
+                      type="button" 
+                      (click)="setPreviewDevice('desktop')" 
+                      [ngClass]="previewDevice() === 'desktop' ? 'bg-white text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                      class="px-2.5 py-1 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                      Desktop (620px)
+                    </button>
+                    <button 
+                      type="button" 
+                      (click)="setPreviewDevice('mobile')" 
+                      [ngClass]="previewDevice() === 'mobile' ? 'bg-white text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                      class="px-2.5 py-1 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                      Móvil (380px)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Marco Canvas de Previsualización -->
+                <div class="bg-slate-100/90 rounded-[32px] p-4 sm:p-6 flex justify-center items-start min-h-[640px] overflow-x-auto border border-slate-200/70">
+                  <div 
+                    [ngClass]="previewDevice() === 'desktop' ? 'w-full max-w-[620px]' : 'w-[380px]'"
+                    class="bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden transition-all duration-200 flex flex-col"
+                  >
+                    <!-- Cabecera simulador cliente de correo -->
+                    <div class="bg-slate-50 px-4 py-3 border-b border-slate-100 flex flex-col gap-1.5">
+                      <div class="flex items-center gap-1.5 pb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                      </div>
+                      <div class="text-[11px] text-slate-500">
+                        <span class="font-bold text-slate-700">De:</span> {{ emailTemplatesData()?.smtp?.from_address || 'notificaciones@nuvex-tecnologia.com' }}
+                      </div>
+                      <div class="text-[11px] text-slate-500">
+                        <span class="font-bold text-slate-700">Asunto:</span> {{ previewSubject() || 'Asunto del correo' }}
+                      </div>
+                    </div>
+
+                    <!-- Cuerpo renderizado en Iframe Seguro -->
+                    <div class="relative bg-white min-h-[580px]">
+                      @if (isLoadingPreview()) {
+                        <div class="absolute inset-0 bg-white/80 backdrop-blur-2xs flex flex-col items-center justify-center gap-2 z-10">
+                          <svg class="animate-spin h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                          </svg>
+                          <span class="text-xs font-semibold text-slate-500">Renderizando plantilla...</span>
+                        </div>
+                      }
+
+                      @if (previewHtml()) {
+                        <iframe 
+                          [srcdoc]="previewHtml()"
+                          class="w-full h-[620px] border-0 bg-white"
+                          title="Previsualizador de Correo Electrónico"
+                        ></iframe>
+                      } @else {
+                        <div class="py-20 text-center text-xs text-slate-400">
+                          No hay contenido de previsualización disponible.
+                        </div>
+                      }
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        }
+
+      </div>
+
+  @if (showTenantModal()) {
+    <div class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <div class="bg-white rounded-[32px] border border-slate-200/90 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        
+        <!-- Header del Modal -->
+        <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-100/80 shadow-2xs">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-base text-slate-900">
+                {{ editingTenant() ? 'Configuración Integral del Salón' : 'Registrar Nuevo Salón Inquilino' }}
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                {{ editingTenant() ? (editingTenant()!.name + ' · ID #' + editingTenant()!.id) : 'Parametrización completa de marca, pagos, WhatsApp y suscripción' }}
+              </p>
+            </div>
+          </div>
+          <button (click)="showTenantModal.set(false)" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center font-bold text-sm cursor-pointer transition-colors">
+            ✕
+          </button>
+        </div>
+
+        <!-- Barra de Pestañas / Tabs Nuvex Curve -->
+        <div class="px-6 sm:px-8 pt-4 pb-2 border-b border-slate-100 bg-white">
+          <div class="flex items-center gap-1.5 overflow-x-auto p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
+            <button 
+              type="button" 
+              (click)="tenantModalTab.set('identity')" 
+              [ngClass]="tenantModalTab() === 'identity' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+              class="px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+            >
+              Identidad & Marca
+            </button>
+            <button 
+              type="button" 
+              (click)="tenantModalTab.set('location')" 
+              [ngClass]="tenantModalTab() === 'location' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+              class="px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+            >
+              Ubicación & Contacto
+            </button>
+            <button 
+              type="button" 
+              (click)="tenantModalTab.set('payments')" 
+              [ngClass]="tenantModalTab() === 'payments' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+              class="px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+            >
+              Cobros & Pagos
+            </button>
+            <button 
+              type="button" 
+              (click)="tenantModalTab.set('whatsapp')" 
+              [ngClass]="tenantModalTab() === 'whatsapp' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+              class="px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+            >
+              WhatsApp Cloud API
+            </button>
+            <button 
+              type="button" 
+              (click)="tenantModalTab.set('subscription')" 
+              [ngClass]="tenantModalTab() === 'subscription' ? 'bg-purple-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 font-medium'"
+              class="px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+            >
+              Suscripción SaaS
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenido de las Pestañas (Scrollable) -->
+        <div class="flex-1 overflow-y-auto px-6 sm:px-8 py-5 space-y-6">
+
+          <!-- TAB 1: IDENTIDAD & MARCA -->
+          @if (tenantModalTab() === 'identity') {
+            <div class="space-y-5 animate-in fade-in duration-100">
+              <div class="border-b border-slate-100 pb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Información Comercial</h4>
+                <p class="text-[11px] text-slate-400">Datos principales que identificarán comercialmente al salón.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-1">
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Nombre Oficial / Razón Social <span class="text-rose-500">*</span></label>
+                  <input type="text" [(ngModel)]="tenantForm.name" placeholder="Ej: La Belle Nails Bogotá" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Nombre Comercial Corto</label>
+                  <input type="text" [(ngModel)]="tenantForm.short_name" placeholder="Ej: Paola Aguilera" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Visible en cabecera y notificaciones.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Tipo de Negocio</label>
+                  <input type="text" [(ngModel)]="tenantForm.business_type" placeholder="Ej: ESTUDIO DE BELLEZA, SPA" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Subtítulo bajo el nombre principal.</span>
+                </div>
+              </div>
+
+              <div class="border-b border-slate-100 pb-2 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Presencia Web & Enlaces</h4>
+                <p class="text-[11px] text-slate-400">Subdominio y dirección personalizada para el portal de reservas.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Slug / Subruta Web</label>
+                  <div class="flex items-center rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden focus-within:ring-2 focus-within:ring-purple-500/20 focus-within:border-purple-500">
+                    <span class="px-3 text-xs text-slate-400 font-mono bg-slate-100 py-2.5 border-r border-slate-200">salonesgo.com/</span>
+                    <input type="text" [(ngModel)]="tenantForm.slug" placeholder="pao-aguilera" class="w-full px-3 py-2 text-xs bg-transparent focus:outline-none font-mono" />
+                  </div>
+                  <span class="text-[10px] text-slate-400 mt-1 block">Dejar vacío para auto-generar según el nombre.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Dominio Personalizado (Opcional)</label>
+                  <div class="flex items-center rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden focus-within:ring-2 focus-within:ring-purple-500/20 focus-within:border-purple-500">
+                    <span class="px-3 text-xs text-slate-400 font-mono bg-slate-100 py-2.5 border-r border-slate-200">https://</span>
+                    <input type="text" [(ngModel)]="tenantForm.domain" placeholder="citas.labellenailsbog.com" class="w-full px-3 py-2 text-xs bg-transparent focus:outline-none font-mono" />
+                  </div>
+                  <span class="text-[10px] text-slate-400 mt-1 block">Dominio propio del cliente apuntado al servidor.</span>
+                </div>
+              </div>
+
+              <div class="border-b border-slate-100 pb-2 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Branding & Color de Marca</h4>
+                <p class="text-[11px] text-slate-400">Personalización visual del portal web de reservas del salón.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Ruta o URL del Logo</label>
+                  <input type="text" [(ngModel)]="tenantForm.logo_path" placeholder="tenants/logos/la-belle.png o https://..." class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Formato recomendado: PNG transparente o SVG.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Color Primario de Marca</label>
+                  <div class="flex items-center gap-3">
+                    <input type="color" [(ngModel)]="tenantForm.primary_color" class="w-11 h-11 rounded-2xl border border-slate-200 p-1 cursor-pointer bg-slate-50" />
+                    <input type="text" [(ngModel)]="tenantForm.primary_color" placeholder="#0d9488" class="flex-1 px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  </div>
+                  <span class="text-[10px] text-slate-400 mt-1 block">Acentos, botones y badges en el portal de reserva.</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- TAB 2: UBICACIÓN & CONTACTO -->
+          @if (tenantModalTab() === 'location') {
+            <div class="space-y-5 animate-in fade-in duration-100">
+              <div class="border-b border-slate-100 pb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Canales de Atención Directa</h4>
+                <p class="text-[11px] text-slate-400">Números y correo visibles para comunicación con clientes.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">WhatsApp Oficial de Atención</label>
+                  <input type="text" [(ngModel)]="tenantForm.whatsapp_number" placeholder="Ej: 3103248385" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Enlace directo en la cabecera pública.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Teléfono Fijo / Secundario</label>
+                  <input type="text" [(ngModel)]="tenantForm.phone" placeholder="Ej: 601 234 5678" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Correo Electrónico</label>
+                  <input type="email" [(ngModel)]="tenantForm.email" placeholder="admin@salon.com" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Opcional si solo se usa WhatsApp.</span>
+                </div>
+              </div>
+
+              <div class="border-b border-slate-100 pb-2 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Sede Física</h4>
+                <p class="text-[11px] text-slate-400">Dirección donde se atienden las citas presenciales.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Ciudad</label>
+                  <input type="text" [(ngModel)]="tenantForm.city" placeholder="Bogotá" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Dirección del Estudio / Local</label>
+                  <input type="text" [(ngModel)]="tenantForm.address" placeholder="Ej: Cra 15 # 85-30, Local 201" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+              </div>
+
+              <div class="border-b border-slate-100 pb-2 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Información al Público en la Web</h4>
+                <p class="text-[11px] text-slate-400">Textos que se mostrarán en el pie de página de reservas.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Resumen de Horarios de Atención</label>
+                  <input type="text" [(ngModel)]="tenantForm.schedule_summary" placeholder="Lunes a Sábado 8:00 AM - 6:00 PM" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Especialidades Destacadas</label>
+                  <input type="text" [(ngModel)]="tenantForm.specialties" placeholder="Pestañas · Cejas · Faciales · Micropigmentación" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- TAB 3: COBROS & PAGOS -->
+          @if (tenantModalTab() === 'payments') {
+            <div class="space-y-5 animate-in fade-in duration-100">
+              <div class="border-b border-slate-100 pb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Cobros Nequi Directo (Transferencias)</h4>
+                <p class="text-[11px] text-slate-400">Configuración de cuenta Nequi para recibir abonos directos y validar comprobantes.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Celular Nequi</label>
+                  <input type="text" [(ngModel)]="tenantForm.nequi_phone" placeholder="Ej: 3103248385" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Número donde la clienta transfiere el anticipo.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Titular de la Cuenta Nequi</label>
+                  <input type="text" [(ngModel)]="tenantForm.nequi_account_holder" placeholder="Ej: Paola Andrea Aguilera" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Tipo de Cuenta</label>
+                  <input type="text" [(ngModel)]="tenantForm.nequi_account_type" placeholder="Personal" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                </div>
+              </div>
+
+              <div class="border-b border-slate-100 pb-2 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Pasarela Bold Online (Tarjetas & PSE)</h4>
+                <p class="text-[11px] text-slate-400">Credenciales de integración con Bold para procesar pagos automáticos en línea.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Bold API Key</label>
+                  <input type="text" [(ngModel)]="tenantForm.bold_api_key" placeholder="api_key_..." class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Llave API provista por Bold Comercios.</span>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-semibold text-slate-700">Bold Secret Key</label>
+                    <button type="button" (click)="showBoldSecret.set(!showBoldSecret())" class="text-[10px] font-semibold text-purple-600 hover:text-purple-800 cursor-pointer">
+                      {{ showBoldSecret() ? 'Ocultar' : 'Ver' }}
+                    </button>
+                  </div>
+                  <input [type]="showBoldSecret() ? 'text' : 'password'" [(ngModel)]="tenantForm.bold_secret_key" placeholder="••••••••••••••••" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Llave secreta para validación de webhooks y cobros.</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- TAB 4: WHATSAPP CLOUD API -->
+          @if (tenantModalTab() === 'whatsapp') {
+            <div class="space-y-5 animate-in fade-in duration-100">
+              <div class="border-b border-slate-100 pb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Proveedor de Notificaciones</h4>
+                <p class="text-[11px] text-slate-400">Canal para el envío automático de confirmaciones, anticipos y recordatorios.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1 text-slate-700">Driver de WhatsApp</label>
+                <select [(ngModel)]="tenantForm.whatsapp_driver" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                  <option value="meta">Meta WhatsApp Cloud API (Oficial y Recomendado)</option>
+                  <option value="evolution">Evolution API (Gateway QR / Baileys)</option>
+                  <option value="log">Solo Registro en Log (Modo Pruebas / Desarrollo)</option>
+                </select>
+                <span class="text-[10px] text-slate-400 mt-1 block">Meta WhatsApp Cloud API ofrece la mayor estabilidad y aprobación oficial de plantillas.</span>
+              </div>
+
+              <div class="border-b border-slate-100 pb-2 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Credenciales Meta Cloud API Oficial</h4>
+                <p class="text-[11px] text-slate-400">Parámetros de conexión con la aplicación en Meta for Developers.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Meta Phone Number ID</label>
+                  <input type="text" [(ngModel)]="tenantForm.meta_phone_number_id" placeholder="Ej: 105928374650192" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Meta Dashboard > WhatsApp > Configuración API.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Meta WABA ID (Business Account ID)</label>
+                  <input type="text" [(ngModel)]="tenantForm.meta_waba_id" placeholder="Ej: 109482736451920" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Identificador de cuenta comercial en Meta Business Suite.</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1 text-slate-700">Webhook Verify Token</label>
+                <input type="text" [(ngModel)]="tenantForm.meta_verify_token" placeholder="nuvex_meta_verify_2026" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                <span class="text-[10px] text-slate-400 mt-1 block">Token secreto para validar el webhook en Meta (GET /api/v1/webhooks/whatsapp).</span>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-semibold text-slate-700">Meta Permanent Access Token (System User Token)</label>
+                  <button type="button" (click)="showMetaToken.set(!showMetaToken())" class="text-[10px] font-semibold text-purple-600 hover:text-purple-800 cursor-pointer">
+                    {{ showMetaToken() ? 'Ocultar Token' : 'Ver Token' }}
+                  </button>
+                </div>
+                <input [type]="showMetaToken() ? 'text' : 'password'" [(ngModel)]="tenantForm.meta_access_token" placeholder="EAAG..." class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                <span class="text-[10px] text-slate-400 mt-1 block">Token permanente generado en Meta Business Suite para envíos sin expiración.</span>
+              </div>
+            </div>
+          }
+
+          <!-- TAB 5: SUSCRIPCIÓN SAAS & LÍMITES -->
+          @if (tenantModalTab() === 'subscription') {
+            <div class="space-y-5 animate-in fade-in duration-100">
+              <div class="border-b border-slate-100 pb-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-purple-700">Control de Membresía Nuvex</h4>
+                <p class="text-[11px] text-slate-400">Gestión de plan comercial, estado del servicio y cuota de reservas.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Plan de Suscripción</label>
+                  <select [(ngModel)]="tenantForm.plan_name" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                    <option value="Starter Salon">Starter Salon (Hasta 100 citas/mes)</option>
+                    <option value="Pro Salon">Pro Salon (Hasta 500 citas/mes)</option>
+                    <option value="SaaS Enterprise Nuvex">SaaS Enterprise Nuvex (Ilimitado)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Estado de Suscripción</label>
+                  <select [(ngModel)]="tenantForm.subscription_status" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                    <option value="active">Activo</option>
+                    <option value="trial">Prueba Gratuita</option>
+                    <option value="suspended">Suspendido</option>
+                    <option value="cancelled">Cancelado</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Límite de Citas Mensuales</label>
+                  <input type="number" [(ngModel)]="tenantForm.max_appointments_per_month" min="10" placeholder="500" class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+                  <span class="text-[10px] text-slate-400 mt-1 block">Tope mensual de citas permitidas para este salón.</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-700">Estado Operativo en Plataforma</label>
+                  <div class="flex items-center gap-3 pt-2">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" [(ngModel)]="tenantForm.is_active" class="sr-only peer" />
+                      <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                      <span class="ml-3 text-xs font-semibold" [ngClass]="tenantForm.is_active ? 'text-emerald-700' : 'text-slate-400'">
+                        {{ tenantForm.is_active ? 'Salón Activo (Abierto a Reservas)' : 'Salón Desactivado (Bloqueado)' }}
+                      </span>
+                    </label>
+                  </div>
+                  <span class="text-[10px] text-slate-400 mt-1 block">Si se desactiva, se inhabilita el acceso público de reservas.</span>
+                </div>
+              </div>
+            </div>
+          }
+
+        </div>
+
+        <!-- Footer Fijo con Acciones -->
+        <div class="px-6 sm:px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/70">
+          <button 
+            type="button" 
+            (click)="showTenantModal.set(false)" 
+            class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-colors"
+          >
+            Cancelar
+          </button>
+          
+          <div class="flex items-center gap-2">
+            <button 
+              type="button" 
+              (click)="saveTenant()" 
+              [disabled]="isSavingTenant()"
+              class="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs cursor-pointer flex items-center gap-2 disabled:opacity-60 transition-all"
+            >
+              @if (isSavingTenant()) {
+                <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                Guardando...
+              } @else {
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                {{ editingTenant() ? 'Guardar Cambios del Salón' : 'Crear Salón Inquilino' }}
+              }
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  @if (showUserModal()) {
+    <div class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h3 class="font-bold text-base text-slate-900">
+            {{ editingUser() ? 'Editar Usuario de Plataforma' : 'Crear Usuario de Plataforma' }}
+          </h3>
+          <button (click)="closeUserModal()" class="text-slate-400 hover:text-slate-600 text-xs font-bold p-1 cursor-pointer">✕</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-700">Nombre Completo</label>
+          <input type="text" [(ngModel)]="userForm.name" placeholder="Ej: Recepcionista Paola" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-700">Correo Electrónico</label>
+          <input type="email" [(ngModel)]="userForm.email" placeholder="usuario@nuvex.com" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700">Contraseña</label>
+            @if (editingUser()) {
+              <span class="text-[11px] text-slate-400 font-normal">(dejar en blanco para no cambiarla)</span>
+            }
+          </div>
+          <input type="password" [(ngModel)]="userForm.password" [placeholder]="editingUser() ? '•••••••• (opcional)' : '•••••••• (mínimo 8 caracteres)'" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700">Rol</label>
+            <select [(ngModel)]="userForm.role" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+              <option value="ADMIN">ADMIN (Salón)</option>
+              <option value="SUPER_ADMIN">SUPER_ADMIN (Nuvex)</option>
+              <option value="CLIENT">CLIENTE</option>
+              @if (userForm.role && userForm.role !== 'ADMIN' && userForm.role !== 'SUPER_ADMIN' && userForm.role !== 'CLIENT') {
+                <option [value]="userForm.role">{{ userForm.role }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700">Salón Asignado</label>
+            <select [(ngModel)]="userForm.tenant_id" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+              <option [ngValue]="null">Sin asignar (Global)</option>
+              @for (t of superTenants(); track t.id) {
+                <option [ngValue]="t.id">{{ t.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button (click)="closeUserModal()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+          <button (click)="saveSuperUser()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md cursor-pointer transition-colors">
+            {{ editingUser() ? 'Guardar Cambios' : 'Crear Usuario' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Detalle de Ejecución y Notificaciones Enviadas (Paginado) -->
+  @if (showRunNotificationsModal() && selectedReminderRun(); as run) {
+    <div
+      class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      (click)="closeRunNotificationsModal()"
+    >
+      <div
+        class="bg-white rounded-[32px] border border-slate-200/90 shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Header del Modal -->
+        <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex items-start justify-between gap-4 bg-white">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                Ejecución <span class="font-mono text-indigo-700">#{{ run.id }}</span>
+              </h3>
+
+              @if (run.trigger_source === 'cron') {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  {{ getTriggerSourceLabel(run.trigger_source) }}
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                  {{ getTriggerSourceLabel(run.trigger_source) }}
+                </span>
+              }
+
+              @if (run.status === 'completed') {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Completada
+                </span>
+              } @else if (run.status === 'running') {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                  En curso
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                  Fallida
+                </span>
+              }
+
+              @if (run.forced) {
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                  Reenvío forzado
+                </span>
+              }
+            </div>
+
+            <p class="text-xs text-slate-500">
+              Ejecutada el <span class="font-semibold text-slate-700">{{ run.started_at || '—' }}</span>
+              · Fecha objetivo: <span class="font-mono font-semibold text-slate-700">{{ run.target_date || '—' }}</span>
+              @if (run.triggered_by) {
+                · Disparada por <span class="font-semibold text-slate-700">{{ run.triggered_by.name }}</span>
+              }
+            </p>
+            @if (run.criterion) {
+              <p class="text-[11px] text-slate-400">{{ run.criterion }}</p>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="closeRunNotificationsModal()"
+            aria-label="Cerrar modal"
+            class="w-9 h-9 rounded-2xl border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Franja de KPIs de la Ejecución -->
+        <div class="px-6 sm:px-8 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-col gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Citas evaluadas</div>
+              <div class="text-xl font-extrabold text-slate-900 font-mono mt-0.5">{{ run.total_found }}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-200/70 px-4 py-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-600">Enviadas</div>
+              <div class="text-xl font-extrabold text-emerald-700 font-mono mt-0.5">{{ run.sent_count }}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-rose-200/70 px-4 py-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-rose-500">Fallidas</div>
+              <div class="text-xl font-extrabold text-rose-600 font-mono mt-0.5">{{ run.failed_count }}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Duración</div>
+              <div class="text-xl font-extrabold text-slate-800 font-mono mt-0.5">{{ formatDuration(run.duration_ms) }}</div>
+            </div>
+          </div>
+
+          @if (run.error_message) {
+            <div class="px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+              <span class="font-bold">Error registrado:</span> {{ run.error_message }}
+            </div>
+          } @else if (run.output_summary) {
+            <div class="px-4 py-2 rounded-2xl bg-white border border-slate-200/80 text-xs text-slate-600">
+              {{ run.output_summary }}
+            </div>
+          }
+        </div>
+
+        <!-- Cuerpo Scrollable: Tabla de Notificaciones de esta Ejecución -->
+        <div class="flex-1 overflow-y-auto px-6 sm:px-8 py-5">
+          @if (isLoadingRunNotifications()) {
+            <div class="py-14 flex flex-col items-center justify-center gap-2 text-slate-400 text-xs">
+              <svg class="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <span>Cargando notificaciones de la ejecución #{{ run.id }}...</span>
+            </div>
+          } @else if (!runNotifications().length) {
+            <div class="py-14 px-4 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+              <p class="text-sm font-semibold text-slate-700">No se enviaron notificaciones en esta ejecución</p>
+              <p class="text-xs text-slate-500 mt-1">
+                El job se ejecutó correctamente para la fecha objetivo <span class="font-mono font-semibold">{{ run.target_date || '—' }}</span>, pero no encontró citas confirmadas o pendientes de confirmación por notificar.
+              </p>
+            </div>
+          } @else {
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="p-3.5">Cita</th>
+                    <th class="p-3.5">Clienta & Teléfono</th>
+                    <th class="p-3.5">Salón & Servicio</th>
+                    <th class="p-3.5">Fecha Cita</th>
+                    <th class="p-3.5">Notificado En</th>
+                    <th class="p-3.5 text-center">Canal WhatsApp</th>
+                    <th class="p-3.5 text-right">Confirmación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (notif of runNotifications(); track notif.id) {
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                      <td class="p-3.5 font-bold text-slate-900 font-mono whitespace-nowrap">
+                        #{{ notif.appointment_number }}
+                      </td>
+                      <td class="p-3.5">
+                        <div class="font-semibold text-slate-800">{{ notif.client_name }}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">{{ notif.client_phone || 'Sin WhatsApp' }}</div>
+                      </td>
+                      <td class="p-3.5">
+                        <div class="font-medium text-slate-700">{{ notif.service_name || 'Servicio' }}</div>
+                        <div class="text-[11px] text-indigo-600 font-semibold">{{ notif.tenant_name || 'Salón' }}</div>
+                      </td>
+                      <td class="p-3.5 font-medium text-slate-700 whitespace-nowrap font-mono">
+                        {{ notif.appointment_date }} {{ notif.start_time ? (notif.start_time | time12h) : '' }}
+                      </td>
+                      <td class="p-3.5 text-slate-500 whitespace-nowrap">
+                        {{ notif.notified_at || '—' }}
+                      </td>
+                      <td class="p-3.5 text-center whitespace-nowrap">
+                        <div class="inline-flex flex-col items-center gap-1">
+                          @if (notif.whatsapp_status === 'confirmed') {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              Entregado y confirmado
+                            </span>
+                          } @else if (notif.whatsapp_status === 'read') {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" [title]="notif.whatsapp_delivered_at ? 'Entregado el ' + notif.whatsapp_delivered_at : 'Leído por la clienta en WhatsApp'">
+                              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              Leído en WhatsApp
+                            </span>
+                          } @else if (notif.whatsapp_status === 'delivered') {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" [title]="notif.whatsapp_delivered_at ? 'Entregado el ' + notif.whatsapp_delivered_at : 'Entrega confirmada por Meta'">
+                              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              Entregado en WhatsApp
+                            </span>
+                          } @else if (notif.whatsapp_status === 'sent') {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200" [title]="notif.whatsapp_message_id ? 'Aceptado por Meta (' + notif.whatsapp_message_id + ') — esperando confirmación de entrega' : 'Enviado a Meta — sin acuse de entrega aún'">
+                              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                              Enviado (sin confirmar)
+                            </span>
+                          } @else if (notif.whatsapp_status === 'failed') {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200" [title]="notif.whatsapp_error || 'Error en entrega de WhatsApp'">
+                              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                              Falló entrega
+                            </span>
+                            @if (notif.whatsapp_error) {
+                              <span class="text-[10px] text-rose-600 max-w-[210px] truncate block" [title]="notif.whatsapp_error">
+                                {{ notif.whatsapp_error }}
+                              </span>
+                            }
+                          } @else if (notif.whatsapp_status === 'missing_phone') {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                              Sin teléfono
+                            </span>
+                          } @else {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                              Pendiente
+                            </span>
+                          }
+
+                          @if ((notif.whatsapp_status === 'failed' || notif.whatsapp_status === 'sent') && notif.client_phone) {
+                            <button
+                              type="button"
+                              (click)="resendReminderNotification(notif)"
+                              [disabled]="resendingLogId() !== null"
+                              class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 disabled:opacity-50 underline underline-offset-2 cursor-pointer"
+                            >
+                              {{ resendingLogId() === notif.id ? 'Reenviando...' : 'Reenviar' }}
+                            </button>
+                          }
+                        </div>
+                      </td>
+                      <td class="p-3.5 text-right whitespace-nowrap">
+                        @if (notif.attendance_confirmed_at) {
+                          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" [title]="'Confirmada el ' + notif.attendance_confirmed_at">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Confirmada
+                          </span>
+                        } @else {
+                          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            Pendiente
+                          </span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        <!-- Footer Fijo del Modal con Paginación de Notificaciones -->
+        <div class="px-6 sm:px-8 py-4 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+            @if (runNotificationsMeta(); as nMeta) {
+              <span>
+                @if (nMeta.total > 0) {
+                  Mostrando <strong class="text-slate-800">{{ nMeta.from }}</strong>–<strong class="text-slate-800">{{ nMeta.to }}</strong> de <strong class="text-slate-800">{{ nMeta.total }}</strong> notificaciones
+                } @else {
+                  0 notificaciones
+                }
+              </span>
+
+              @if (nMeta.total > 5) {
+                <select
+                  [ngModel]="runNotificationsPerPage()"
+                  (ngModelChange)="changeRunNotificationsPerPage($event)"
+                  aria-label="Notificaciones por página"
+                  class="px-2.5 py-1 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                >
+                  <option [ngValue]="5">5 / pág</option>
+                  <option [ngValue]="10">10 / pág</option>
+                  <option [ngValue]="20">20 / pág</option>
+                </select>
+              }
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            @if (runNotificationsMeta(); as nMeta) {
+              @if (nMeta.last_page > 1) {
+                <div class="flex items-center gap-1.5 mr-2">
+                  <button
+                    type="button"
+                    (click)="changeRunNotificationsPage(nMeta.current_page - 1)"
+                    [disabled]="nMeta.current_page <= 1 || isLoadingRunNotifications()"
+                    class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    Anterior
+                  </button>
+
+                  @for (p of getVisiblePages(nMeta); track p) {
+                    <button
+                      type="button"
+                      (click)="changeRunNotificationsPage(p)"
+                      [disabled]="isLoadingRunNotifications()"
+                      [ngClass]="p === nMeta.current_page
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
+                      class="min-w-[30px] h-8 px-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors"
+                    >
+                      {{ p }}
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    (click)="changeRunNotificationsPage(nMeta.current_page + 1)"
+                    [disabled]="nMeta.current_page >= nMeta.last_page || isLoadingRunNotifications()"
+                    class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    Siguiente
+                  </button>
+                </div>
+              }
+            }
+
+            <button
+              type="button"
+              (click)="closeRunNotificationsModal()"
+              class="px-4 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition-colors"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+}

@@ -1,0 +1,62 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: nuvex_evolution_postgres
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: evolution
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: evolution_password_2026
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 5s
+
+  evolution-api:
+    image: evoapicloud/evolution-api:latest
+    container_name: nuvex_evolution_whatsapp
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${EVOLUTION_PORT:-8085}:8080"
+    environment:
+      - SERVER_URL=http://localhost:8085
+      - AUTHENTICATION_API_KEY=nuvex_evolution_key_2026
+      - AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES=true
+      - LANGUAGE=es
+      - CONFIG_SESSION_PHONE_CLIENT=Paola Aguilera Estudio
+      - CONFIG_SESSION_PHONE_NAME=Chrome
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:evolution_password_2026@postgres:5432/evolution
+      - DATABASE_CONNECTION_CLIENT_NAME=evolution_db
+      - DATABASE_SAVE_DATA_INSTANCE=true
+      - DATABASE_SAVE_DATA_NEW_MESSAGE=false
+      - DATABASE_SAVE_MESSAGE_UPDATE=false
+      - DATABASE_SAVE_DATA_CONTACTS=false
+      - DATABASE_SAVE_DATA_CHATS=false
+      - DATABASE_SAVE_DATA_HISTORIC=false
+      - LOG_LEVEL=INFO
+    volumes:
+      - evolution_instances_data:/evolution/instances
+
+volumes:
+  postgres_data:
+    name: nuvex_evolution_postgres_data
+  evolution_instances_data:
+    name: nuvex_evolution_whatsapp_data
