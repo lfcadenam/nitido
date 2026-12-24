@@ -9,19 +9,18 @@ return new class extends Migration
 {
     private function columnExists(string $table, string $column): bool
     {
-        if (DB::getDriverName() === 'mysql') {
-            $result = DB::select("SHOW COLUMNS FROM `{$table}` LIKE ?", [$column]);
-            return !empty($result);
-        }
-
         return Schema::hasColumn($table, $column);
     }
 
     private function indexExists(string $table, string $indexName): bool
     {
         if (DB::getDriverName() === 'mysql') {
-            $result = DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
-            return !empty($result);
+            $result = DB::select(
+                'SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ? LIMIT 1',
+                [$table, $indexName]
+            );
+
+            return ! empty($result);
         }
 
         return false;
