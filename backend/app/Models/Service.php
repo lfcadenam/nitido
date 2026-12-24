@@ -87,6 +87,10 @@ class Service extends Model
             return $value;
         }
 
+        if (str_starts_with($value, '/assets/') || str_starts_with($value, 'assets/')) {
+            return '/' . ltrim($value, '/');
+        }
+
         return asset('storage/' . ltrim($value, '/'));
     }
 
