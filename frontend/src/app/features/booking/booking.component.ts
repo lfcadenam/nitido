@@ -523,10 +523,24 @@ export class BookingComponent implements OnInit {
     }
   }
 
+  private isSameDayCutoffPassed(dateStr: string): boolean {
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return dateStr === todayStr && now.getHours() >= 17;
+  }
+
   onDateChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input || !input.value) return;
     const chosenDate = input.value;
+
+    if (this.isSameDayCutoffPassed(chosenDate)) {
+      this.nuvexNotify.warning(
+        'Horario de cierre para hoy',
+        'Las recogidas para el mismo día solo se pueden agendar antes de las 5:00 PM. Por favor elige una fecha a partir de mañana.'
+      );
+      return;
+    }
 
     const existing = this.availableDays().find(d => d.date === chosenDate);
     if (existing) {

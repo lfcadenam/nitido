@@ -251,6 +251,13 @@ class AppointmentBookingController extends Controller
                 $date = Carbon::parse($validated['date']);
                 $hasExplicitTime = ! empty($validated['start_time']);
 
+                if ($date->isToday() && Carbon::now()->hour >= 17) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Las reservas con recogida para el mismo día solo están disponibles hasta las 5:00 PM. Por favor selecciona una fecha a partir de mañana.',
+                    ], 422);
+                }
+
                 if ($hasExplicitTime) {
                     $startTime = $validated['start_time'];
                     $isAvailable = $this->availabilityService->isSlotAvailable($service, $date, $startTime);

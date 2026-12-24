@@ -552,6 +552,12 @@ class BookingAvailabilityService
             return $base;
         }
 
+        // Regla NÍTIDO: después de las 5:00 PM (17:00) no se permiten reservas con recogida el mismo día
+        if ($targetDate->isToday() && Carbon::now()->hour >= 17) {
+            $base['status_label'] = 'Cierre 5 PM';
+            return $base;
+        }
+
         $schedule = WorkingSchedule::where('day_of_week', $targetDate->dayOfWeek)->first();
         if (! $schedule || ! $schedule->is_working_day) {
             return $base;
