@@ -36,6 +36,8 @@ return [
         'templates' => [
             'booking_created' => env('WHATSAPP_TEMPLATE_BOOKING_CREATED', 'nitido_confirmacion_cita'),
             'booking_confirmed' => env('WHATSAPP_TEMPLATE_BOOKING_CONFIRMED', 'nitido_confirmacion_cita'),
+            'pending_confirmation' => env('WHATSAPP_TEMPLATE_PENDING_CONFIRMATION', 'nitido_confirmacion_cita'),
+            'deposit_approved' => env('WHATSAPP_TEMPLATE_DEPOSIT_APPROVED', 'nitido_confirmacion_cita'),
             'attendance_confirmed' => env('WHATSAPP_TEMPLATE_ATTENDANCE_CONFIRMED', 'nitido_confirmacion_cita'),
             'admin_new_booking' => env('WHATSAPP_TEMPLATE_ADMIN_NEW_BOOKING', 'nitido_alerta_nueva_cita'),
             'reminder_24h' => env('WHATSAPP_TEMPLATE_REMINDER_24H', 'nitido_recordatorio_24h'),

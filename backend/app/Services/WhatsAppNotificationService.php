@@ -195,19 +195,19 @@ class WhatsAppNotificationService
             ? "+57 {$appointment->client_phone} ({$clientWaUrl})"
             : ($appointment->client_phone ?: 'No registrado');
 
-        $message = "🔔 *Nueva Cita Agendada: {$clientName} — {$serviceName}*\n\n"
-            . "✨ *Detalles de la Cita:*\n"
-            . "👤 *Clienta:* {$clientName}\n"
-            . "📱 *WhatsApp:* {$clientContact}\n"
-            . "💅 *Servicio:* {$serviceName}\n"
-            . "📅 *Fecha:* {$dateFormatted}\n"
-            . "⏰ *Hora:* {$startTime}\n"
-            . "💰 *Total Servicio:* \${$totalFormatted} COP\n"
-            . "💵 *Abono:* \${$depositFormatted} COP\n"
-            . "🏷️ *Saldo en Salón:* \${$balanceFormatted} COP\n"
-            . "🔖 *Cita:* #{$appointment->appointment_number}\n"
-            . "📋 *Estado:* {$statusText}\n\n"
-            . "👉 *Ver y gestionar en el panel administrativo:*\n"
+        $message = "*Nueva Reserva Agendada: {$clientName} — {$serviceName}*\n\n"
+            . "*Detalles de la Reserva:*\n"
+            . "*Cliente:* {$clientName}\n"
+            . "*WhatsApp:* {$clientContact}\n"
+            . "*Servicio:* {$serviceName}\n"
+            . "*Fecha:* {$dateFormatted}\n"
+            . "*Hora:* {$startTime}\n"
+            . "*Total Servicio:* \${$totalFormatted} COP\n"
+            . "*Abono:* \${$depositFormatted} COP\n"
+            . "*Saldo pendiente:* \${$balanceFormatted} COP\n"
+            . "*Reserva:* #{$appointment->appointment_number}\n"
+            . "*Estado:* {$statusText}\n\n"
+            . "Ver y gestionar en el panel administrativo:\n"
             . "{$adminUrl}";
 
         return $this->dispatchAppointmentNotification(
@@ -246,14 +246,14 @@ class WhatsAppNotificationService
         $balanceFormatted = number_format($appointment->balance_due, 0, ',', '.');
         $voucherUrl = url("/reserva/confirmacion/{$appointment->appointment_number}");
 
-        $message = "🌸 *¡Abono Verificado y Cita Confirmada!* Hola {$clientName},\n\n"
-            . "¡Buenas noticias! Hemos validado con éxito tu abono de *\${$depositFormatted} COP* para tu cita de *{$serviceName}*.\n\n"
-            . "💅 *Servicio:* {$serviceName}\n"
-            . "📅 *Fecha:* {$dateFormatted}\n"
-            . "⏰ *Hora:* {$startTime}\n"
-            . "📍 *Lugar:* {$salonName} ({$salonCity})\n"
-            . "💵 *Saldo a pagar en local:* *\${$balanceFormatted} COP*\n\n"
-            . "🎟️ *Comprobante digital actualizado:*\n"
+        $message = "*Abono Verificado y Reserva Confirmada*\n\n"
+            . "Hola {$clientName}, hemos validado con éxito tu abono de *\${$depositFormatted} COP* para tu servicio de *{$serviceName}*.\n\n"
+            . "*Servicio:* {$serviceName}\n"
+            . "*Fecha:* {$dateFormatted}\n"
+            . "*Hora:* {$startTime}\n"
+            . "*Centro:* {$salonName} ({$salonCity})\n"
+            . "*Saldo pendiente:* *\${$balanceFormatted} COP*\n\n"
+            . "Comprobante digital actualizado:\n"
             . "{$voucherUrl}\n\n"
             . "_Te esperamos puntualmente. Recibirás un recordatorio 24h antes._";
 
@@ -367,16 +367,15 @@ class WhatsAppNotificationService
         $oldTimeFormatted = Appointment::formatTime12h($oldTime);
         $voucherUrl = url("/reserva/confirmacion/{$appointment->appointment_number}");
 
-        $message = "🗓️ *¡Cita Reagendada con Éxito!* Hola {$clientName},\n\n"
-            . "Hemos reprogramado tu cita para *{$serviceName}*:\n\n"
-            . "💅 *Servicio:* {$serviceName}\n"
-            . "📅 *Nueva Fecha:* {$dateFormatted}\n"
-            . "⏰ *Nuevo Horario:* {$startTime}\n"
-            . "📌 *Horario anterior:* {$oldDate} a las {$oldTimeFormatted}\n\n"
-            . "Tu abono y reserva se mantienen totalmente vigentes.\n\n"
-            . "📄 *Consulta tu voucher digital actualizado:*\n"
-            . "{$voucherUrl}\n\n"
-            . "_¡Te esperamos con gusto en nuestro estudio!_";
+        $message = "*Reserva Reprogramada*\n\n"
+            . "Hola {$clientName}, hemos reprogramado tu servicio de *{$serviceName}*:\n\n"
+            . "*Servicio:* {$serviceName}\n"
+            . "*Nueva Fecha:* {$dateFormatted}\n"
+            . "*Nuevo Horario:* {$startTime}\n"
+            . "*Horario anterior:* {$oldDate} a las {$oldTimeFormatted}\n\n"
+            . "Tu reserva se mantiene vigente.\n\n"
+            . "Consulta tu comprobante digital actualizado:\n"
+            . "{$voucherUrl}";
 
         return $this->dispatchAppointmentNotification(
             appointment: $appointment,
@@ -414,24 +413,18 @@ class WhatsAppNotificationService
 
         $isTomorrow = $appointmentDate->isTomorrow();
         $greetingDay = $isTomorrow ? 'mañana' : 'este ' . $dateFormatted;
-        $headerTitle = $isTomorrow ? '🌸 *¡Tu cita es mañana!*' : '🌸 *¡Recordatorio de tu próxima cita!*';
-        $footerFarewell = $isTomorrow ? '🫶🏻¡Te esperamos mañana!🫶🏻' : '🫶🏻¡Te esperamos con gusto!🫶🏻';
+        $headerTitle = $isTomorrow ? '*Recordatorio: tu servicio es mañana*' : '*Recordatorio de tu próximo servicio*';
 
         $message = "{$headerTitle}\n\n"
-            . "🫧Hola {$clientName}, 🤍\n\n"
-            . "✨Te recordamos que {$greetingDay} te esperamos en {$salonName} para tu cita:\n\n"
-            . "💅 *Servicio:* {$serviceName}\n"
-            . "📅 *Fecha:* {$dateFormatted}\n"
-            . "⏰ *Hora:* {$startTime}\n"
-            . "📍 *Lugar:* {$salonName} ({$salonCity})\n\n"
-            . "✨ *¿Nos confirmas tu asistencia? Entra al link y confirma:*\n"
+            . "Hola {$clientName},\n\n"
+            . "Te recordamos tu servicio programado para {$greetingDay} en {$salonName}:\n\n"
+            . "*Servicio:* {$serviceName}\n"
+            . "*Fecha:* {$dateFormatted}\n"
+            . "*Hora:* {$startTime}\n"
+            . "*Centro:* {$salonName} ({$salonCity})\n\n"
+            . "Confirma tu recogida o consulta los detalles aquí:\n"
             . "{$confirmationUrl}\n\n"
-            . "♥️ *Ten en cuenta nuestras políticas de agenda:*\n\n"
-            . "✨ Si necesitas modificar tu cita, te agradecemos solicitarlo con un mínimo de 48 horas de anticipación.\n\n"
-            . "✨ Una vez confirmada la cita, en caso de no asistir, el servicio será cobrado en su totalidad, ya que el espacio ha sido reservado exclusivamente para ti.\n\n"
-            . "✨ Contamos con un tiempo máximo de espera de 15 minutos.\n\n"
-            . "🤍 Gracias por ayudarnos a cuidar nuestra agenda y por valorar nuestro tiempo y trabajo.\n\n"
-            . "{$footerFarewell}";
+            . "Si necesitas reprogramar, escríbenos por este mismo chat.";
 
         return [
             'message' => $message,
@@ -871,12 +864,14 @@ class WhatsAppNotificationService
         $isPendingConfirmation = $appointment->status === AppointmentStatus::PENDING_CONFIRMATION;
 
         if ($isPendingConfirmation) {
-            $message = "🌸 *¡Reserva Registrada!*\n"
-                . "Hola {$clientName}, tu espacio está reservado provisionalmente.\n\n"
-                . "💅 *Servicio:* {$serviceName}\n"
-                . "📅 *Fecha:* {$dateFormatted}\n"
-                . "⏰ *Hora:* {$startTime}\n"
-                . "📍 *Lugar:* {$salonLocation}";
+            $message = "*Reserva Registrada en {$salonName}*\n\n"
+                . "Hola {$clientName}, tu lavado de casco ha quedado programado:\n\n"
+                . "*Servicio:* {$serviceName}\n"
+                . "*Fecha:* {$dateFormatted}\n"
+                . "*Hora:* {$startTime}\n"
+                . "*Centro:* {$salonLocation}\n\n"
+                . "Consulta tu resumen aquí:\n"
+                . "{$voucherUrl}";
             $templateKey = 'pending_confirmation';
             $templateParams = [
                 $clientName,
@@ -884,21 +879,21 @@ class WhatsAppNotificationService
                 $dateFormatted,
                 $startTime,
                 $salonLocation,
+                $voucherUrl,
             ];
         } else {
-            $message = "🌸 *¡Reserva Confirmada!* Hola {$clientName},\n\n"
-                . "Tu cita para *{$serviceName}* ha sido confirmada exitosamente:\n\n"
-                . "💅 *Servicio:* {$serviceName}\n"
-                . "📅 *Fecha:* {$dateFormatted}\n"
-                . "⏰ *Hora:* {$startTime}\n"
-                . "📍 *Lugar:* {$salonLocation}\n\n"
-                . "✅ *Confirma tu asistencia y consulta tu comprobante digital aquí:*\n"
+            $message = "*Reserva Confirmada en {$salonName}*\n\n"
+                . "Hola {$clientName}, tu servicio de *{$serviceName}* ha quedado confirmado:\n\n"
+                . "*Servicio:* {$serviceName}\n"
+                . "*Fecha:* {$dateFormatted}\n"
+                . "*Hora:* {$startTime}\n"
+                . "*Centro:* {$salonLocation}\n\n"
+                . "Consulta tu comprobante digital aquí:\n"
                 . "{$voucherUrl}\n\n"
-                . "_¡Gracias por elegirnos! Recibirás un recordatorio 24h antes de tu cita._";
+                . "_Gracias por elegirnos. Recibirás un recordatorio 24h antes de tu servicio._";
             $templateKey = 'booking_confirmed';
             $templateParams = [
                 $clientName,
-                $serviceName,
                 $serviceName,
                 $dateFormatted,
                 $startTime,
@@ -917,7 +912,7 @@ class WhatsAppNotificationService
     }
 
     /**
-     * 8. Notificación cuando la clienta confirma su asistencia desde el enlace web.
+     * 8. Notificación cuando el cliente confirma su asistencia desde el enlace web.
      */
     public function sendAttendanceConfirmedNotification(Appointment $appointment): bool
     {
@@ -933,17 +928,16 @@ class WhatsAppNotificationService
 
         $sentClient = false;
         if (!blank($appointment->client_phone)) {
-            $clientMsg = "✅ *¡Asistencia Confirmada!*\n\n"
-                . "🫧Hola {$clientName}, 🤍\n\n"
-                . "✨Hemos registrado con éxito la confirmación de tu asistencia para tu cita:\n\n"
-                . "💅 *Servicio:* {$serviceName}\n"
-                . "📅 *Fecha:* {$dateFormatted}\n"
-                . "⏰ *Hora:* {$startTime}\n"
-                . "📍 *Lugar:* {$salonLocation}\n\n"
-                . "🎟️ *Puedes consultar tu comprobante digital aquí:*\n"
+            $clientMsg = "*Asistencia Confirmada*\n\n"
+                . "Hola {$clientName},\n\n"
+                . "Hemos registrado con éxito la confirmación de tu reserva:\n\n"
+                . "*Servicio:* {$serviceName}\n"
+                . "*Fecha:* {$dateFormatted}\n"
+                . "*Hora:* {$startTime}\n"
+                . "*Centro:* {$salonLocation}\n\n"
+                . "Puedes consultar tu comprobante digital aquí:\n"
                 . "{$voucherUrl}\n\n"
-                . "🤍 Gracias por confirmar y ayudarnos a cuidar nuestra agenda.\n"
-                . "🫶🏻¡Te esperamos puntualmente!🫶🏻";
+                . "Gracias por confirmar. Te esperamos puntualmente.";
 
             $sentClient = $this->dispatchAppointmentNotification(
                 appointment: $appointment,
@@ -1075,7 +1069,7 @@ class WhatsAppNotificationService
                 }
 
                 // Estrategia 2: Fallback oficial a nitido_confirmacion_cita SOLO para eventos de confirmación de reserva.
-                if (in_array($templateKey, ['booking_created', 'booking_confirmed', 'deposit_approved'], true)) {
+                if (in_array($templateKey, ['booking_created', 'booking_confirmed', 'pending_confirmation', 'deposit_approved'], true)) {
                     $appointment->loadMissing(['tenant', 'service', 'customer']);
                     $apptNum = (string) ($appointment->appointment_number ?? $appointment->id);
                     $clientName = $appointment->getNotificationClientName();
@@ -1980,6 +1974,8 @@ class WhatsAppNotificationService
         $aliasMap = [
             'booking_created' => 'nitido_confirmacion_cita',
             'booking_confirmed' => 'nitido_confirmacion_cita',
+            'pending_confirmation' => 'nitido_confirmacion_cita',
+            'deposit_approved' => 'nitido_confirmacion_cita',
             'attendance_confirmed' => 'nitido_confirmacion_cita',
             'confirmacion_cita' => 'nitido_confirmacion_cita',
             'admin_new_booking' => 'nitido_alerta_nueva_cita',

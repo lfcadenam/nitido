@@ -46,16 +46,16 @@ class AppointmentReminder24hClientMail extends Mailable
         $dateHuman = $dateObj ? $dateObj->locale('es')->isoFormat('dddd D [de] MMMM') : $dateFormatted;
         $waPhone = str_starts_with($phoneClean, '57') ? $phoneClean : "57{$phoneClean}";
 
-        // Pre-filled WhatsApp message for 1-click confirmation directly to the salon owner
-        $confirmText = "✅ *¡Asistencia Confirmada!*\n\n"
-            . "🫧Hola {$ownerName}, 🤍\n\n"
-            . "✨Confirmo mi asistencia a mi cita:\n\n"
-            . "👤 *Clienta:* {$this->appointment->client_name}\n"
-            . "💅 *Servicio:* {$service?->name}\n"
-            . "📅 *Fecha:* {$dateHuman}\n"
-            . "⏰ *Hora:* {$timeFormatted}\n"
-            . "🔖 *Cita:* #{$this->appointment->appointment_number}\n\n"
-            . "🫶🏻¡Nos vemos puntualmente!🫶🏻";
+        // Pre-filled WhatsApp message for 1-click confirmation directly to the business owner
+        $confirmText = "*Asistencia Confirmada*\n\n"
+            . "Hola {$ownerName},\n\n"
+            . "Confirmo mi asistencia a mi reserva:\n\n"
+            . "*Cliente:* {$this->appointment->client_name}\n"
+            . "*Servicio:* {$service?->name}\n"
+            . "*Fecha:* {$dateHuman}\n"
+            . "*Hora:* {$timeFormatted}\n"
+            . "*Reserva:* #{$this->appointment->appointment_number}\n\n"
+            . "¡Nos vemos puntualmente!";
         $confirmMsg = rawurlencode($confirmText);
         $confirmWhatsappUrl = "https://wa.me/{$waPhone}?text={$confirmMsg}";
 
