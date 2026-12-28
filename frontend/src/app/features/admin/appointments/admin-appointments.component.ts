@@ -279,6 +279,28 @@ export class AdminAppointmentsComponent implements OnInit {
     });
   }
 
+  isSendingReviewInvite = signal<boolean>(false);
+
+  sendReviewInvitation(apt: AdminAppointment): void {
+    if (this.isSendingReviewInvite()) return;
+    this.isSendingReviewInvite.set(true);
+
+    this.appointmentService.resendWhatsApp(apt.id).subscribe({
+      next: (res) => {
+        this.isSendingReviewInvite.set(false);
+        if (res?.success) {
+          this.nuvexNotify.success('Invitación enviada', res.message || `Mensaje de calificación enviado a ${apt.client.name}.`);
+        } else {
+          this.nuvexNotify.error('No se pudo enviar', res?.message || 'No se pudo entregar el mensaje por WhatsApp.');
+        }
+      },
+      error: (err: any) => {
+        this.isSendingReviewInvite.set(false);
+        this.nuvexNotify.error('Error al enviar', err?.error?.message || 'No se pudo enviar la invitación de calificación.');
+      }
+    });
+  }
+
   openWhatsAppChat(phone: string, clientName: string, date?: string, time?: string, service?: string): void {
     const cleanPhone = phone.replace(/\D/g, '');
     const fullPhone = cleanPhone.startsWith('57') ? cleanPhone : `57${cleanPhone}`;

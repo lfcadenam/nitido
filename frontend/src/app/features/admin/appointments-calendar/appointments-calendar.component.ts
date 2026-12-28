@@ -2528,6 +2528,28 @@ export class AppointmentsCalendarComponent implements OnInit {
     });
   }
 
+  isSendingReviewInvite = signal<boolean>(false);
+
+  sendReviewInvitation(apt: AdminAppointment): void {
+    if (this.isSendingReviewInvite()) return;
+    this.isSendingReviewInvite.set(true);
+
+    this.appointmentService.resendWhatsApp(apt.id).subscribe({
+      next: (res) => {
+        this.isSendingReviewInvite.set(false);
+        if (res?.success) {
+          this.nuvexNotify.success('Invitación enviada', res.message || `Mensaje de calificación enviado a ${apt.client.name}.`);
+        } else {
+          this.nuvexNotify.error('No se pudo enviar', res?.message || 'No se pudo entregar el mensaje por WhatsApp.');
+        }
+      },
+      error: (err: any) => {
+        this.isSendingReviewInvite.set(false);
+        this.nuvexNotify.error('Error al enviar', err?.error?.message || 'No se pudo enviar la invitación de calificación.');
+      }
+    });
+  }
+
   async cancelAppointment(apt: AdminAppointment): Promise<void> {
     if (this.isCancellingAppointment()) return;
 

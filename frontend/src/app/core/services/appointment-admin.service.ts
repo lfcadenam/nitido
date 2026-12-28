@@ -157,5 +157,12 @@ export class AppointmentAdminService {
       map(res => res.data)
     );
   }
+
+  /**
+   * Reenviar notificación de WhatsApp según el estado actual de la cita (en COMPLETED envía invitación a calificar).
+   */
+  resendWhatsApp(id: number): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(`${this.apiUrl}/${id}/resend-whatsapp`, {});
+  }
 }
 
