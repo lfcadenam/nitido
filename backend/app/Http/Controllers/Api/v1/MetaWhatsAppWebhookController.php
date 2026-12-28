@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\v1;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessIncomingWhatsAppMessageJob;
 use App\Jobs\RetryAppointmentReminderJob;
 use App\Models\Appointment;
 use App\Models\ReminderJobRun;
@@ -116,16 +117,42 @@ class MetaWhatsAppWebhookController extends Controller
                         }
                     }
 
-                    // Mensajes entrantes (abren la ventana de servicio de 24h)
-                    foreach ($value['messages'] ?? [] as $message) {
-                        $from = $message['from'] ?? '';
-                        $type = $message['type'] ?? 'text';
-                        $text = $message['text']['body']
-                            ?? $message['button']['text']
-                            ?? $message['interactive']['button_reply']['title']
-                            ?? "[{$type}]";
+                    // Mensajes entrantes (abren la ventana de servicio gratuita de 24h)
+                    $inboundMessages = $value['messages'] ?? [];
+                    if (!empty($inboundMessages)) {
+                        $phoneNumberId = trim((string) ($value['metadata']['phone_number_id'] ?? ''));
+                        $tenant = $this->resolveTenantByPhoneNumberId($phoneNumberId);
+                        $contactName = $value['contacts'][0]['profile']['name'] ?? null;
 
-                        Log::info("[WhatsApp Meta Webhook] Mensaje entrante de +{$from}: {$text}");
+                        foreach ($inboundMessages as $message) {
+                            $from = trim((string) ($message['from'] ?? ''));
+                            $wamid = trim((string) ($message['id'] ?? ''));
+                            $type = (string) ($message['type'] ?? 'text');
+                            $interactiveId = $message['interactive']['button_reply']['id']
+                                ?? $message['interactive']['list_reply']['id']
+                                ?? $message['button']['payload']
+                                ?? null;
+
+                            $text = $message['text']['body']
+                                ?? $message['button']['text']
+                                ?? $message['interactive']['button_reply']['title']
+                                ?? $message['interactive']['list_reply']['title']
+                                ?? "[{$type}]";
+
+                            Log::info("[WhatsApp Meta Webhook] Mensaje entrante de +{$from}: {$text}");
+
+                            if ($tenant && $from !== '') {
+                                ProcessIncomingWhatsAppMessageJob::dispatch(
+                                    tenantId: $tenant->id,
+                                    fromPhone: $from,
+                                    text: (string) $text,
+                                    interactiveId: $interactiveId ? (string) $interactiveId : null,
+                                    wamid: $wamid ?: null,
+                                    contactName: $contactName ? (string) $contactName : null,
+                                    messageType: $type
+                                );
+                            }
+                        }
                     }
                 }
             }
@@ -259,5 +286,24 @@ class MetaWhatsAppWebhookController extends Controller
         $expected = 'sha256=' . hash_hmac('sha256', $request->getContent(), $appSecret);
 
         return $signature !== '' && hash_equals($expected, $signature);
+    }
+
+    /**
+     * Resuelve el Tenant dueño del phone_number_id reportado por Meta Cloud API.
+     */
+    protected function resolveTenantByPhoneNumberId(string $phoneNumberId): ?Tenant
+    {
+        if ($phoneNumberId !== '') {
+            $tenant = Tenant::query()
+                ->where('meta_phone_number_id', $phoneNumberId)
+                ->where('is_active', true)
+                ->first();
+
+            if ($tenant) {
+                return $tenant;
+            }
+        }
+
+        return Tenant::query()->where('is_active', true)->orderBy('id')->first();
     }
 }

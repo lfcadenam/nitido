@@ -47,6 +47,7 @@ export class AdminLayoutComponent implements OnInit {
       case 'bloqueos': return 'BLOQUEOS DE HORARIO';
       case 'espera': return 'LISTA DE ESPERA';
       case 'whatsapp': return 'WHATSAPP META CLOUD API';
+      case 'bot-whatsapp': return 'BOT DE AUTORESPUESTA WHATSAPP';
       case 'plantillas': return 'PLANTILLAS WHATSAPP';
       case 'difusion': return 'LISTAS DE DIFUSIÓN & MARKETING';
       case 'superadmin': return 'SUPERADMINISTRADOR NUVEX';

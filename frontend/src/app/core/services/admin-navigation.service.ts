@@ -14,6 +14,7 @@ export type AdminSection =
   | 'bloqueos'
   | 'espera' 
   | 'whatsapp' 
+  | 'bot-whatsapp'
   | 'plantillas'
   | 'difusion'
   | 'superadmin';
@@ -61,7 +62,7 @@ export class AdminNavigationService {
     const lastSegment = segments[segments.length - 1] as AdminSection;
     const validSections: AdminSection[] = [
       'escritorio', 'calendario', 'citas', 'servicios', 'resenas', 'clientes',
-      'horarios', 'bloqueos', 'espera', 'whatsapp', 'plantillas', 'difusion', 'superadmin'
+      'horarios', 'bloqueos', 'espera', 'whatsapp', 'bot-whatsapp', 'plantillas', 'difusion', 'superadmin'
     ];
 
     if (validSections.includes(lastSegment)) {

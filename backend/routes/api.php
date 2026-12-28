@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\v1\Admin\ReviewAdminController;
 use App\Http\Controllers\Api\v1\Admin\ServiceAdminController;
 use App\Http\Controllers\Api\v1\Admin\WaitlistAdminController;
 use App\Http\Controllers\Api\v1\Admin\WhatsAppAdminController;
+use App\Http\Controllers\Api\v1\Admin\WhatsAppBotAdminController;
 use App\Http\Controllers\Api\v1\Admin\WhatsAppBroadcastAdminController;
 use App\Http\Controllers\Api\v1\Admin\WorkingScheduleAdminController;
 use App\Http\Controllers\Api\v1\AppointmentBookingController;
@@ -193,6 +194,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/reviews', [ReviewAdminController::class, 'index']);
         Route::patch('/reviews/{id}', [ReviewAdminController::class, 'update']);
         Route::delete('/reviews/{id}', [ReviewAdminController::class, 'destroy']);
+
+        // Bot de Autorespuesta WhatsApp (Meta Cloud API)
+        Route::get('/whatsapp-bot/settings', [WhatsAppBotAdminController::class, 'getSettings']);
+        Route::put('/whatsapp-bot/settings', [WhatsAppBotAdminController::class, 'updateSettings']);
+        Route::post('/whatsapp-bot/simulate', [WhatsAppBotAdminController::class, 'simulate']);
+        Route::get('/whatsapp-bot/conversations', [WhatsAppBotAdminController::class, 'conversations']);
+        Route::get('/whatsapp-bot/conversations/{id}', [WhatsAppBotAdminController::class, 'showConversation']);
+        Route::post('/whatsapp-bot/conversations/{id}/toggle-pause', [WhatsAppBotAdminController::class, 'togglePause']);
     });
 
     // =========================================================================

@@ -1506,6 +1506,196 @@ class WhatsAppNotificationService
     }
 
     /**
+     * Envía un mensaje interactivo con Botones de Respuesta Rápida (máximo 3 botones) vía Meta Cloud API.
+     * Solo válido dentro de la ventana de servicio gratuita de 24h abierta por el cliente.
+     *
+     * @param array<int, array{id: string, title: string}> $buttons
+     */
+    public function sendInteractiveButtonsViaMeta(
+        string $phone,
+        string $bodyText,
+        array $buttons,
+        ?Tenant $tenant = null,
+        ?string $footerText = null
+    ): array {
+        $sanitizedPhone = $this->sanitizePhoneNumber($phone);
+
+        if (!$this->enabled) {
+            Log::info("[WhatsApp Bot Disabled][Buttons] a +{$sanitizedPhone}: {$bodyText}");
+            return ['success' => true, 'wamid' => null, 'simulated' => true];
+        }
+
+        $creds = $this->resolveMetaCredentials(null, $tenant);
+        if (empty($creds['phone_number_id']) || empty($creds['access_token'])) {
+            Log::warning("[WhatsApp Meta][Interactive] Credenciales faltantes; registrando en log para +{$sanitizedPhone}.");
+            $this->sendViaLog($sanitizedPhone, $bodyText);
+            return ['success' => false, 'error_code' => 'MISSING_CREDENTIALS'];
+        }
+
+        $formattedButtons = [];
+        foreach (array_slice($buttons, 0, 3) as $btn) {
+            $id = mb_substr(trim((string) ($btn['id'] ?? '')), 0, 256);
+            $title = mb_substr(trim((string) ($btn['title'] ?? '')), 0, 20);
+            if ($id !== '' && $title !== '') {
+                $formattedButtons[] = [
+                    'type' => 'reply',
+                    'reply' => [
+                        'id' => $id,
+                        'title' => $title,
+                    ],
+                ];
+            }
+        }
+
+        if (empty($formattedButtons)) {
+            return $this->sendViaMetaWithDetails($sanitizedPhone, $bodyText, $tenant);
+        }
+
+        $interactive = [
+            'type' => 'button',
+            'body' => ['text' => mb_substr($bodyText, 0, 1024)],
+            'action' => ['buttons' => $formattedButtons],
+        ];
+        if (!empty($footerText)) {
+            $interactive['footer'] = ['text' => mb_substr($footerText, 0, 60)];
+        }
+
+        $endpoint = "{$creds['api_url']}/{$creds['phone_number_id']}/messages";
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $sanitizedPhone,
+            'type' => 'interactive',
+            'interactive' => $interactive,
+        ];
+
+        try {
+            $response = $this->metaHttp($creds['access_token'], 12)->post($endpoint, $payload);
+            $json = $response->json() ?? [];
+
+            if ($response->successful()) {
+                $wamid = $json['messages'][0]['id'] ?? null;
+                Log::info("[WhatsApp Meta][Buttons] Enviado a +{$sanitizedPhone} (wamid: " . ($wamid ?: 'OK') . ").");
+                return ['success' => true, 'wamid' => $wamid, 'data' => $json];
+            }
+
+            $parsed = $this->formatMetaError($response->status(), $json);
+            Log::warning("[WhatsApp Meta][Buttons] Error HTTP {$response->status()} a +{$sanitizedPhone}: {$parsed['message']}");
+            return $parsed;
+        } catch (\Throwable $e) {
+            Log::error("[WhatsApp Meta][Buttons] Excepción a +{$sanitizedPhone}: " . $e->getMessage());
+            return ['success' => false, 'message' => $e->getMessage(), 'error_code' => 'NETWORK_EXCEPTION'];
+        }
+    }
+
+    /**
+     * Envía un mensaje interactivo tipo Lista (hasta 10 filas) vía Meta Cloud API.
+     *
+     * @param array<int, array{title: string, rows: array<int, array{id: string, title: string, description?: string}>}> $sections
+     */
+    public function sendInteractiveListViaMeta(
+        string $phone,
+        string $bodyText,
+        string $buttonLabel,
+        array $sections,
+        ?Tenant $tenant = null,
+        ?string $headerText = null,
+        ?string $footerText = null
+    ): array {
+        $sanitizedPhone = $this->sanitizePhoneNumber($phone);
+
+        if (!$this->enabled) {
+            Log::info("[WhatsApp Bot Disabled][List] a +{$sanitizedPhone}: {$bodyText}");
+            return ['success' => true, 'wamid' => null, 'simulated' => true];
+        }
+
+        $creds = $this->resolveMetaCredentials(null, $tenant);
+        if (empty($creds['phone_number_id']) || empty($creds['access_token'])) {
+            Log::warning("[WhatsApp Meta][List] Credenciales faltantes; registrando en log para +{$sanitizedPhone}.");
+            $this->sendViaLog($sanitizedPhone, $bodyText);
+            return ['success' => false, 'error_code' => 'MISSING_CREDENTIALS'];
+        }
+
+        $formattedSections = [];
+        $totalRows = 0;
+        foreach ($sections as $section) {
+            $rows = [];
+            foreach ($section['rows'] ?? [] as $row) {
+                if ($totalRows >= 10) {
+                    break 2;
+                }
+                $rowId = mb_substr(trim((string) ($row['id'] ?? '')), 0, 200);
+                $rowTitle = mb_substr(trim((string) ($row['title'] ?? '')), 0, 24);
+                if ($rowId === '' || $rowTitle === '') {
+                    continue;
+                }
+                $item = [
+                    'id' => $rowId,
+                    'title' => $rowTitle,
+                ];
+                if (!empty($row['description'])) {
+                    $item['description'] = mb_substr(trim((string) $row['description']), 0, 72);
+                }
+                $rows[] = $item;
+                $totalRows++;
+            }
+
+            if (!empty($rows)) {
+                $formattedSections[] = [
+                    'title' => mb_substr(trim((string) ($section['title'] ?? 'Opciones')), 0, 24),
+                    'rows' => $rows,
+                ];
+            }
+        }
+
+        if (empty($formattedSections)) {
+            return $this->sendViaMetaWithDetails($sanitizedPhone, $bodyText, $tenant);
+        }
+
+        $interactive = [
+            'type' => 'list',
+            'body' => ['text' => mb_substr($bodyText, 0, 1024)],
+            'action' => [
+                'button' => mb_substr(trim($buttonLabel) ?: 'Ver opciones', 0, 20),
+                'sections' => $formattedSections,
+            ],
+        ];
+        if (!empty($headerText)) {
+            $interactive['header'] = ['type' => 'text', 'text' => mb_substr($headerText, 0, 60)];
+        }
+        if (!empty($footerText)) {
+            $interactive['footer'] = ['text' => mb_substr($footerText, 0, 60)];
+        }
+
+        $endpoint = "{$creds['api_url']}/{$creds['phone_number_id']}/messages";
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $sanitizedPhone,
+            'type' => 'interactive',
+            'interactive' => $interactive,
+        ];
+
+        try {
+            $response = $this->metaHttp($creds['access_token'], 12)->post($endpoint, $payload);
+            $json = $response->json() ?? [];
+
+            if ($response->successful()) {
+                $wamid = $json['messages'][0]['id'] ?? null;
+                Log::info("[WhatsApp Meta][List] Enviado a +{$sanitizedPhone} (wamid: " . ($wamid ?: 'OK') . ").");
+                return ['success' => true, 'wamid' => $wamid, 'data' => $json];
+            }
+
+            $parsed = $this->formatMetaError($response->status(), $json);
+            Log::warning("[WhatsApp Meta][List] Error HTTP {$response->status()} a +{$sanitizedPhone}: {$parsed['message']}");
+            return $parsed;
+        } catch (\Throwable $e) {
+            Log::error("[WhatsApp Meta][List] Excepción a +{$sanitizedPhone}: " . $e->getMessage());
+            return ['success' => false, 'message' => $e->getMessage(), 'error_code' => 'NETWORK_EXCEPTION'];
+        }
+    }
+
+    /**
      * Envía una Plantilla Oficial aprobada en Meta Cloud API (type = "template").
      * Indispensable para notificaciones iniciadas por el negocio fuera de la ventana de 24 horas.
      */

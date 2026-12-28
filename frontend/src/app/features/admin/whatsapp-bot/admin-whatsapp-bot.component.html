@@ -1,0 +1,664 @@
+<div class="space-y-6">
+
+  <!-- KPI Cards (Modo Claro - Nuvex Modern Curve UI) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <!-- Estado del Bot -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estado del Bot</p>
+        <p class="text-2xl font-black mt-1.5" [ngClass]="settings.is_enabled ? 'text-emerald-600' : 'text-slate-500'">
+          {{ settings.is_enabled ? 'Activo' : 'Desactivado' }}
+        </p>
+        <p class="text-xs text-slate-500 mt-1">Meta Cloud API (24h gratis)</p>
+      </div>
+      <div
+        class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+        [ngClass]="settings.is_enabled ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Conversaciones -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Conversaciones</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().total_conversations }}</p>
+        <p class="text-xs text-slate-500 mt-1">Clientes atendidos</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- En Atención Humana -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Atención Humana</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().human_handoff_count }}</p>
+        <p class="text-xs text-slate-500 mt-1">Chats con bot en pausa</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Respuestas Hoy -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Respuestas Hoy</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().bot_replies_today }}</p>
+        <p class="text-xs text-slate-500 mt-1">{{ stats().total_bot_replies }} acumuladas</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegación por Pestañas -->
+  <div class="inline-flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+    <button
+      type="button"
+      (click)="switchTab('config')"
+      class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
+      [ngClass]="activeTab() === 'config' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'"
+    >
+      Configuración y Simulador
+    </button>
+    <button
+      type="button"
+      (click)="switchTab('conversations')"
+      class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
+      [ngClass]="activeTab() === 'conversations' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'"
+    >
+      <span>Conversaciones</span>
+      @if (stats().human_handoff_count > 0) {
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-900">
+          {{ stats().human_handoff_count }}
+        </span>
+      }
+    </button>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TAB 1: CONFIGURACIÓN, REGLAS Y SIMULADOR                                  -->
+  <!-- ========================================================================= -->
+  @if (activeTab() === 'config') {
+    @if (loadingSettings()) {
+      <div class="bg-white rounded-3xl p-12 text-center border border-slate-100">
+        <div class="w-8 h-8 border-3 border-slate-200 border-t-emerald-500 rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-xs font-semibold text-slate-500">Cargando configuración del bot...</p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- Columna Izquierda: Configuración + Reglas -->
+        <div class="xl:col-span-7 space-y-6">
+
+          <!-- Tarjeta Principal de Configuración -->
+          <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <h2 class="text-base font-black text-slate-900">Control del Bot de Autorespuesta</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Responde automáticamente con botones interactivos, servicios, precios y calificaciones reales.
+                </p>
+              </div>
+
+              <label class="inline-flex items-center gap-3 cursor-pointer shrink-0 select-none">
+                <span class="text-xs font-bold" [ngClass]="settings.is_enabled ? 'text-emerald-700' : 'text-slate-500'">
+                  {{ settings.is_enabled ? 'Activado' : 'Desactivado' }}
+                </span>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="settings.is_enabled"
+                  class="sr-only peer"
+                />
+                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-[#00C975]"></div>
+              </label>
+            </div>
+
+            <!-- Mensaje de Bienvenida -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje de bienvenida (Menú principal)</label>
+              <textarea
+                rows="3"
+                maxlength="1000"
+                [(ngModel)]="settings.welcome_message"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none resize-none"
+              ></textarea>
+              <p class="text-[11px] text-slate-400 mt-1">
+                Se envía con los 3 botones nativos: <strong>Agendar lavado</strong> (solo fechas disponibles, sin horarios), <strong>Servicios y precios</strong> y <strong>Hablar con asesor</strong>.
+              </p>
+            </div>
+
+            <!-- Horarios / Agendamiento -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Introducción para Horarios y Recogida</label>
+              <textarea
+                rows="2"
+                maxlength="1000"
+                [(ngModel)]="settings.schedule_info_message"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none resize-none"
+              ></textarea>
+              <p class="text-[11px] text-slate-400 mt-1">
+                El bot agrega automáticamente tus horarios semanales y el enlace directo al portal de reservas.
+              </p>
+            </div>
+
+            <!-- Mensaje de Transferencia a Asesor -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje al transferir a un asesor humano</label>
+              <textarea
+                rows="2"
+                maxlength="1000"
+                [(ngModel)]="settings.handoff_message"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none resize-none"
+              ></textarea>
+            </div>
+
+            <!-- Mensaje Fallback -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje por defecto (si no reconoce el texto)</label>
+              <textarea
+                rows="2"
+                maxlength="1000"
+                [(ngModel)]="settings.fallback_message"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none resize-none"
+              ></textarea>
+            </div>
+
+            <!-- Tiempos de Pausa y Cooldown -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pausa para asesor humano (minutos)</label>
+                <input
+                  type="number"
+                  min="5"
+                  max="10080"
+                  [(ngModel)]="settings.handoff_pause_minutes"
+                  class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2 text-sm text-slate-800 outline-none"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">Ej. 720 min = 12 horas sin que el bot interrumpa.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Cooldown anti-ráfaga (segundos)</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="300"
+                  [(ngModel)]="settings.cooldown_seconds"
+                  class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2 text-sm text-slate-800 outline-none"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">Evita responder 3 veces si el cliente escribe en ráfaga.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reglas Personalizadas por Palabras Clave -->
+          <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-black text-slate-900">Reglas por Palabras Clave</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Respuestas personalizadas adicionales (separa varias palabras con coma).
+                </p>
+              </div>
+              <button
+                type="button"
+                (click)="addKeywordRule()"
+                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer shrink-0"
+              >
+                + Agregar regla
+              </button>
+            </div>
+
+            @if (settings.keyword_rules.length === 0) {
+              <p class="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
+                No tienes reglas personalizadas. Las intenciones de servicios, horarios y asesor siempre funcionan automáticamente.
+              </p>
+            } @else {
+              <div class="space-y-3">
+                @for (rule of settings.keyword_rules; track rule.id; let i = $index) {
+                  <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" [(ngModel)]="rule.is_active" class="rounded border-slate-300 text-emerald-600" />
+                        <span>Regla activa</span>
+                      </label>
+                      <button
+                        type="button"
+                        (click)="removeKeywordRule(i)"
+                        class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Quitar
+                      </button>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Palabras clave (separadas por coma)</label>
+                      <input
+                        type="text"
+                        [(ngModel)]="rule.keywords"
+                        placeholder="ej: domicilio, recogida, entrega"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Respuesta automática</label>
+                      <textarea
+                        rows="2"
+                        [(ngModel)]="rule.response"
+                        placeholder="Escribe la respuesta que enviará el bot..."
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 resize-none"
+                      ></textarea>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+              <span class="text-[11px] text-slate-400 truncate">
+                Webhook Meta: <code class="text-slate-600">{{ webhookUrl() }}</code>
+              </span>
+              <button
+                type="button"
+                (click)="saveSettings()"
+                [disabled]="savingSettings()"
+                class="px-6 py-2.5 rounded-full bg-[#00C975] hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                {{ savingSettings() ? 'Guardando...' : 'Guardar configuración' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Simulador Interactivo en Vivo -->
+        <div class="xl:col-span-5">
+          <div class="bg-white rounded-3xl shadow-xs border border-slate-100 overflow-hidden sticky top-6">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div>
+                <h3 class="text-sm font-black text-slate-900">Simulador en Vivo</h3>
+                <p class="text-[11px] text-slate-500">Prueba el bot con tus datos reales sin enviar WhatsApps</p>
+              </div>
+              <button
+                type="button"
+                (click)="resetSimulation()"
+                class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                Limpiar
+              </button>
+            </div>
+
+            <!-- Área de Chat Simulado -->
+            <div class="p-4 h-[430px] overflow-y-auto bg-[#F4F6F8] space-y-3">
+              @if (simMessages().length === 0) {
+                <div class="text-center py-10 px-4">
+                  <p class="text-xs font-bold text-slate-600 mb-3">Prueba escribiendo un mensaje o usa un atajo:</p>
+                  <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" (click)="sendSimulation('Hola')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
+                      "Hola"
+                    </button>
+                    <button type="button" (click)="sendSimulation('Agendar')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
+                      "Agendar"
+                    </button>
+                    <button type="button" (click)="sendSimulation('Precios')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
+                      "Precios"
+                    </button>
+                    <button type="button" (click)="sendSimulation('Domicilio')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
+                      "Domicilio"
+                    </button>
+                  </div>
+                </div>
+              }
+
+              @for (msg of simMessages(); track $index) {
+                @if (msg.sender === 'client') {
+                  <div class="flex justify-end">
+                    <div class="max-w-[82%] rounded-2xl rounded-tr-sm bg-[#DCF8C6] text-slate-900 px-3.5 py-2 text-xs shadow-2xs">
+                      {{ msg.text }}
+                    </div>
+                  </div>
+                } @else {
+                  <div class="flex justify-start">
+                    <div class="max-w-[88%] rounded-2xl rounded-tl-sm bg-white border border-slate-200/80 text-slate-800 px-3.5 py-2.5 text-xs shadow-2xs space-y-2">
+                      @if (msg.header) {
+                        <p class="font-black text-slate-900 text-xs">{{ msg.header }}</p>
+                      }
+                      <p class="whitespace-pre-line leading-relaxed">{{ msg.text }}</p>
+                      @if (msg.footer) {
+                        <p class="text-[10px] text-slate-400">{{ msg.footer }}</p>
+                      }
+                      @if (msg.triggerHandoff) {
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                          Bot pausado para atención humana
+                        </span>
+                      }
+
+                      <!-- Botones interactivos clickeables en simulador -->
+                      @if (msg.buttons && msg.buttons.length > 0) {
+                        <div class="pt-2 border-t border-slate-100 flex flex-col gap-1.5">
+                          @for (btn of msg.buttons; track btn.id) {
+                            <button
+                              type="button"
+                              (click)="sendSimulation(btn.title, btn.id)"
+                              class="w-full py-1.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] font-bold text-xs text-center transition-colors cursor-pointer"
+                            >
+                              {{ btn.title }}
+                            </button>
+                          }
+                        </div>
+                      }
+
+                      <!-- Lista interactiva clickeable en simulador -->
+                      @if (msg.sections && msg.sections.length > 0) {
+                        <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                          @for (sec of msg.sections; track sec.title) {
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ sec.title }}</p>
+                            @for (row of sec.rows; track row.id) {
+                              <button
+                                type="button"
+                                (click)="sendSimulation(row.title, row.id)"
+                                class="w-full text-left p-2 rounded-xl border border-slate-200/80 hover:border-sky-300 hover:bg-sky-50/50 transition-colors cursor-pointer block"
+                              >
+                                <span class="block font-bold text-slate-900 text-xs">{{ row.title }}</span>
+                                @if (row.description) {
+                                  <span class="block text-[11px] text-slate-500 mt-0.5">{{ row.description }}</span>
+                                }
+                              </button>
+                            }
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+
+              @if (simLoading()) {
+                <div class="text-[11px] text-slate-400 font-medium px-2">Bot escribiendo...</div>
+              }
+            </div>
+
+            <!-- Input del simulador -->
+            <div class="p-3 border-t border-slate-100 bg-white flex items-center gap-2">
+              <input
+                type="text"
+                [ngModel]="simInput()"
+                (ngModelChange)="simInput.set($event)"
+                (keyup.enter)="sendSimulation()"
+                placeholder="Escribe como un cliente (ej. hola, precios)..."
+                class="flex-1 rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2 text-xs text-slate-800 outline-none"
+              />
+              <button
+                type="button"
+                (click)="sendSimulation()"
+                [disabled]="simLoading() || !simInput().trim()"
+                class="px-4 py-2 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-40"
+              >
+                Probar
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    }
+  }
+
+  <!-- ========================================================================= -->
+  <!-- TAB 2: CONVERSACIONES (TABLA CON OJO + PAUSA HUMANA)                      -->
+  <!-- ========================================================================= -->
+  @if (activeTab() === 'conversations') {
+    <!-- Filtros -->
+    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-100">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <input
+            type="text"
+            [ngModel]="convSearch()"
+            (ngModelChange)="convSearch.set($event)"
+            (keyup.enter)="loadConversations(1)"
+            placeholder="Buscar por cliente, teléfono o mensaje..."
+            class="flex-1 min-w-[200px] max-w-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2 text-xs text-slate-800 outline-none"
+          />
+
+          <select
+            [ngModel]="convFilterStatus()"
+            (ngModelChange)="convFilterStatus.set($event); loadConversations(1)"
+            class="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500 cursor-pointer"
+          >
+            <option value="all">Todas las conversaciones</option>
+            <option value="bot_active">Bot activo</option>
+            <option value="human_handoff">En atención humana (Pausadas)</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          (click)="loadConversations(1)"
+          class="px-4 py-2 rounded-2xl bg-[#00C975] hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
+        >
+          Actualizar
+        </button>
+      </div>
+    </div>
+
+    @if (loadingConversations()) {
+      <div class="bg-white rounded-3xl p-12 text-center border border-slate-100">
+        <div class="w-8 h-8 border-3 border-slate-200 border-t-emerald-500 rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-xs font-semibold text-slate-500">Cargando conversaciones...</p>
+      </div>
+    } @else if (conversations().length === 0) {
+      <div class="bg-white rounded-3xl p-12 text-center border border-slate-100">
+        <h3 class="text-base font-bold text-slate-800 mb-1">Aún no hay conversaciones registradas</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+          Cuando los clientes escriban a tu WhatsApp de Meta Cloud API, sus conversaciones aparecerán aquí para ver el historial o pausar el bot cuando necesites atender personalmente.
+        </p>
+      </div>
+    } @else {
+      <div class="bg-white rounded-3xl shadow-xs border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-5">Cliente</th>
+                <th class="py-3.5 px-4">Último mensaje</th>
+                <th class="py-3.5 px-4">Estado del Bot</th>
+                <th class="py-3.5 px-4">Mensajes</th>
+                <th class="py-3.5 px-4">Última actividad</th>
+                <th class="py-3.5 px-5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+              @for (conv of conversations(); track conv.id) {
+                <tr class="hover:bg-slate-50/70 transition-colors">
+                  <td class="py-3.5 px-5 whitespace-nowrap">
+                    <div class="font-bold text-slate-900 text-xs sm:text-sm">{{ conv.contact_name }}</div>
+                    <div class="text-[11px] text-slate-400 font-medium">+{{ conv.phone }}</div>
+                  </td>
+
+                  <td class="py-3.5 px-4 max-w-[260px]">
+                    <p class="text-xs text-slate-600 truncate" [title]="conv.last_message_preview || ''">
+                      {{ conv.last_message_preview || '-' }}
+                    </p>
+                  </td>
+
+                  <td class="py-3.5 px-4 whitespace-nowrap">
+                    @if (conv.is_paused) {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/70">
+                        Atención humana
+                      </span>
+                    } @else {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        Bot activo
+                      </span>
+                    }
+                  </td>
+
+                  <td class="py-3.5 px-4 whitespace-nowrap text-xs font-semibold text-slate-600">
+                    {{ conv.messages_count }}
+                  </td>
+
+                  <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500">
+                    {{ conv.last_activity_formatted || '-' }}
+                  </td>
+
+                  <td class="py-3.5 px-5 whitespace-nowrap text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <!-- Ojo: Ver historial -->
+                      <button
+                        type="button"
+                        (click)="openConversationDetail(conv)"
+                        title="Ver historial del chat"
+                        class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-600 hover:text-sky-600 inline-flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      </button>
+
+                      <!-- Pausar / Reactivar -->
+                      <button
+                        type="button"
+                        (click)="togglePause(conv)"
+                        [disabled]="busyConvId() === conv.id"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-40"
+                        [ngClass]="conv.is_paused
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          : 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'"
+                      >
+                        {{ conv.is_paused ? 'Reactivar bot' : 'Pausar bot' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (convLastPage() > 1) {
+          <div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 bg-slate-50/50">
+            <span class="text-xs text-slate-500 font-medium">
+              Página {{ convPage() }} de {{ convLastPage() }} ({{ convTotal() }} chats)
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="loadConversations(convPage() - 1)"
+                [disabled]="convPage() <= 1"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 disabled:opacity-40 cursor-pointer"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                (click)="loadConversations(convPage() + 1)"
+                [disabled]="convPage() >= convLastPage()"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 disabled:opacity-40 cursor-pointer"
+              >
+                Siguiente
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Modal: Historial de Conversación -->
+  @if (selectedConversation(); as conv) {
+    <div
+      (click)="closeConversationDetail()"
+      class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden"
+      >
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="text-base font-black text-slate-900 truncate">{{ conv.contact_name }}</h3>
+            <p class="text-xs text-slate-500">+{{ conv.phone }}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a
+              [href]="conv.whatsapp_url"
+              target="_blank"
+              rel="noopener"
+              class="px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 no-underline"
+            >
+              Abrir en WhatsApp
+            </a>
+            <button
+              type="button"
+              (click)="closeConversationDetail()"
+              class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensajes -->
+        <div class="p-5 overflow-y-auto flex-1 bg-[#F4F6F8] space-y-3">
+          @if (loadingDetail()) {
+            <div class="py-10 text-center text-xs text-slate-500">Cargando historial...</div>
+          } @else if (conversationMessages().length === 0) {
+            <div class="py-10 text-center text-xs text-slate-400">Sin mensajes registrados.</div>
+          } @else {
+            @for (m of conversationMessages(); track m.id) {
+              <div class="flex" [ngClass]="m.direction === 'inbound' ? 'justify-start' : 'justify-end'">
+                <div
+                  class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs shadow-2xs"
+                  [ngClass]="m.direction === 'inbound'
+                    ? 'bg-white border border-slate-200/80 text-slate-800 rounded-tl-sm'
+                    : 'bg-[#DCF8C6] text-slate-900 rounded-tr-sm'"
+                >
+                  <p class="whitespace-pre-line leading-relaxed">{{ m.body }}</p>
+                  <span class="block text-[10px] text-slate-400 mt-1 text-right">{{ m.time_formatted }}</span>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-4 border-t border-slate-100 bg-white flex items-center justify-between gap-3">
+          <button
+            type="button"
+            (click)="togglePause(conv)"
+            [disabled]="busyConvId() === conv.id"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer"
+            [ngClass]="conv.is_paused
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+              : 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'"
+          >
+            {{ conv.is_paused ? 'Reactivar bot en este chat' : 'Pausar bot para atender yo' }}
+          </button>
+          <button
+            type="button"
+            (click)="closeConversationDetail()"
+            class="px-5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

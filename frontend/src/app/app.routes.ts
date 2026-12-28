@@ -68,6 +68,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/whatsapp-settings/admin-whatsapp-settings.component').then(m => m.AdminWhatsAppSettingsComponent) 
       },
       { 
+        path: 'bot-whatsapp', 
+        loadComponent: () => import('./features/admin/whatsapp-bot/admin-whatsapp-bot.component').then(m => m.AdminWhatsAppBotComponent) 
+      },
+      { 
         path: 'plantillas', 
         loadComponent: () => import('./features/admin/whatsapp-templates/admin-whatsapp-templates.component').then(m => m.AdminWhatsAppTemplatesComponent) 
       },

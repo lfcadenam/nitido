@@ -343,6 +343,19 @@
               <span class="truncate">Conexión WhatsApp</span>
             </a>
 
+            <!-- Bot de Autorespuesta WhatsApp -->
+            <a
+              routerLink="/admin/bot-whatsapp"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span class="truncate">Bot WhatsApp</span>
+            </a>
+
             <!-- Plantillas WhatsApp (Nuevo Menú Dedicado) -->
             <a
               routerLink="/admin/plantillas"
