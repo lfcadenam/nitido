@@ -9,7 +9,9 @@
         <p class="text-2xl font-black mt-1.5" [ngClass]="settings.is_enabled ? 'text-emerald-600' : 'text-slate-500'">
           {{ settings.is_enabled ? 'Activo' : 'Desactivado' }}
         </p>
-        <p class="text-xs text-slate-500 mt-1">Meta Cloud API (24h gratis)</p>
+        <p class="text-xs text-slate-500 mt-1">
+          {{ settings.only_trigger_on_keywords ? 'Modo solo palabras clave' : 'Modo abierto' }}
+        </p>
       </div>
       <div
         class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
@@ -21,16 +23,16 @@
       </div>
     </div>
 
-    <!-- Conversaciones -->
+    <!-- Palabras Clave -->
     <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
       <div>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Conversaciones</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().total_conversations }}</p>
-        <p class="text-xs text-slate-500 mt-1">Clientes atendidos</p>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Palabras Clave</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ triggerKeywordsList().length }}</p>
+        <p class="text-xs text-slate-500 mt-1">{{ settings.keyword_rules.length }} reglas personalizadas</p>
       </div>
       <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
         </svg>
       </div>
     </div>
@@ -54,7 +56,7 @@
       <div>
         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Respuestas Hoy</p>
         <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().bot_replies_today }}</p>
-        <p class="text-xs text-slate-500 mt-1">{{ stats().total_bot_replies }} acumuladas</p>
+        <p class="text-xs text-slate-500 mt-1">{{ stats().total_conversations }} conversaciones</p>
       </div>
       <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,8 +66,8 @@
     </div>
   </div>
 
-  <!-- Navegación por Pestañas -->
-  <div class="inline-flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+  <!-- Navegación por Pestañas (3 pantallas claras) -->
+  <div class="inline-flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
     <button
       type="button"
       (click)="switchTab('config')"
@@ -73,6 +75,20 @@
       [ngClass]="activeTab() === 'config' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'"
     >
       Configuración y Simulador
+    </button>
+    <button
+      type="button"
+      (click)="switchTab('keywords')"
+      class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
+      [ngClass]="activeTab() === 'keywords' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'"
+    >
+      <span>Palabras Clave</span>
+      <span
+        class="px-1.5 py-0.5 rounded-full text-[10px] font-black"
+        [ngClass]="activeTab() === 'keywords' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+      >
+        {{ triggerKeywordsList().length }}
+      </span>
     </button>
     <button
       type="button"
@@ -90,7 +106,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- TAB 1: CONFIGURACIÓN, REGLAS Y SIMULADOR                                  -->
+  <!-- TAB 1: CONFIGURACIÓN GENERAL Y SIMULADOR                                  -->
   <!-- ========================================================================= -->
   @if (activeTab() === 'config') {
     @if (loadingSettings()) {
@@ -101,16 +117,14 @@
     } @else {
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
-        <!-- Columna Izquierda: Configuración + Reglas -->
+        <!-- Columna Izquierda: Configuración General -->
         <div class="xl:col-span-7 space-y-6">
-
-          <!-- Tarjeta Principal de Configuración -->
           <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
                 <h2 class="text-base font-black text-slate-900">Control del Bot de Autorespuesta</h2>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Responde automáticamente con botones interactivos, servicios, precios y calificaciones reales.
+                  Responde automáticamente con botones interactivos, agendamiento por fechas disponibles y catálogo con calificaciones.
                 </p>
               </div>
 
@@ -128,41 +142,6 @@
               </label>
             </div>
 
-            <!-- Modo Solo Palabras Clave (Protección de chats personales y post-agendamiento) -->
-            <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <h3 class="text-xs font-black text-slate-900">Solo activar con palabras clave</h3>
-                  <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                    El bot permanece en silencio en chats normales o después de agendar, y solo responde cuando escriben alguna de estas palabras clave (o tocan un botón).
-                  </p>
-                </div>
-                <label class="inline-flex items-center cursor-pointer shrink-0 select-none">
-                  <input
-                    type="checkbox"
-                    [(ngModel)]="settings.only_trigger_on_keywords"
-                    class="sr-only peer"
-                  />
-                  <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-[#00C975]"></div>
-                </label>
-              </div>
-
-              @if (settings.only_trigger_on_keywords) {
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                    Palabras clave disparadoras (separadas por coma)
-                  </label>
-                  <input
-                    type="text"
-                    maxlength="500"
-                    [(ngModel)]="settings.trigger_keywords"
-                    placeholder="agenda, cita, lavado, casco, precios"
-                    class="w-full rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 px-3.5 py-2 text-xs font-medium text-slate-800 outline-none"
-                  />
-                </div>
-              }
-            </div>
-
             <!-- Mensaje de Bienvenida -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje de bienvenida (Menú principal)</label>
@@ -174,20 +153,6 @@
               ></textarea>
               <p class="text-[11px] text-slate-400 mt-1">
                 Se envía con los 3 botones nativos: <strong>Agendar lavado</strong> (solo fechas disponibles, sin horarios), <strong>Servicios y precios</strong> y <strong>Hablar con asesor</strong>.
-              </p>
-            </div>
-
-            <!-- Horarios / Agendamiento -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Introducción para Horarios y Recogida</label>
-              <textarea
-                rows="2"
-                maxlength="1000"
-                [(ngModel)]="settings.schedule_info_message"
-                class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none resize-none"
-              ></textarea>
-              <p class="text-[11px] text-slate-400 mt-1">
-                El bot agrega automáticamente tus horarios semanales y el enlace directo al portal de reservas.
               </p>
             </div>
 
@@ -204,7 +169,7 @@
 
             <!-- Mensaje Fallback -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje por defecto (si no reconoce el texto)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje por defecto (solo si desactivas "Solo palabras clave")</label>
               <textarea
                 rows="2"
                 maxlength="1000"
@@ -235,72 +200,9 @@
                   [(ngModel)]="settings.cooldown_seconds"
                   class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2 text-sm text-slate-800 outline-none"
                 />
-                <p class="text-[11px] text-slate-400 mt-1">Evita responder 3 veces si el cliente escribe en ráfaga.</p>
+                <p class="text-[11px] text-slate-400 mt-1">Evita responder varias veces si el cliente escribe en ráfaga.</p>
               </div>
             </div>
-          </div>
-
-          <!-- Reglas Personalizadas por Palabras Clave -->
-          <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 space-y-4">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-black text-slate-900">Reglas por Palabras Clave</h3>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Respuestas personalizadas adicionales (separa varias palabras con coma).
-                </p>
-              </div>
-              <button
-                type="button"
-                (click)="addKeywordRule()"
-                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer shrink-0"
-              >
-                + Agregar regla
-              </button>
-            </div>
-
-            @if (settings.keyword_rules.length === 0) {
-              <p class="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
-                No tienes reglas personalizadas. Las intenciones de servicios, horarios y asesor siempre funcionan automáticamente.
-              </p>
-            } @else {
-              <div class="space-y-3">
-                @for (rule of settings.keyword_rules; track rule.id; let i = $index) {
-                  <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                        <input type="checkbox" [(ngModel)]="rule.is_active" class="rounded border-slate-300 text-emerald-600" />
-                        <span>Regla activa</span>
-                      </label>
-                      <button
-                        type="button"
-                        (click)="removeKeywordRule(i)"
-                        class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
-                      >
-                        Quitar
-                      </button>
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Palabras clave (separadas por coma)</label>
-                      <input
-                        type="text"
-                        [(ngModel)]="rule.keywords"
-                        placeholder="ej: domicilio, recogida, entrega"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Respuesta automática</label>
-                      <textarea
-                        rows="2"
-                        [(ngModel)]="rule.response"
-                        placeholder="Escribe la respuesta que enviará el bot..."
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 resize-none"
-                      ></textarea>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
               <span class="text-[11px] text-slate-400 truncate">
@@ -324,7 +226,7 @@
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
               <div>
                 <h3 class="text-sm font-black text-slate-900">Simulador en Vivo</h3>
-                <p class="text-[11px] text-slate-500">Prueba el bot con tus datos reales sin enviar WhatsApps</p>
+                <p class="text-[11px] text-slate-500">Prueba palabras clave y agendamiento sin enviar WhatsApps</p>
               </div>
               <button
                 type="button"
@@ -341,17 +243,17 @@
                 <div class="text-center py-10 px-4">
                   <p class="text-xs font-bold text-slate-600 mb-3">Prueba escribiendo un mensaje o usa un atajo:</p>
                   <div class="flex flex-wrap justify-center gap-2">
-                    <button type="button" (click)="sendSimulation('Hola')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
-                      "Hola"
+                    <button type="button" (click)="sendSimulation('Lavado')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
+                      "Lavado"
                     </button>
-                    <button type="button" (click)="sendSimulation('Agendar')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
-                      "Agendar"
+                    <button type="button" (click)="sendSimulation('Agenda')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
+                      "Agenda"
                     </button>
                     <button type="button" (click)="sendSimulation('Precios')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
                       "Precios"
                     </button>
-                    <button type="button" (click)="sendSimulation('Domicilio')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 cursor-pointer">
-                      "Domicilio"
+                    <button type="button" (click)="sendSimulation('Hola amigo')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-500 hover:border-slate-400 cursor-pointer">
+                      "Hola amigo" (silencio)
                     </button>
                   </div>
                 </div>
@@ -380,7 +282,6 @@
                         </span>
                       }
 
-                      <!-- Botones interactivos clickeables en simulador -->
                       @if (msg.buttons && msg.buttons.length > 0) {
                         <div class="pt-2 border-t border-slate-100 flex flex-col gap-1.5">
                           @for (btn of msg.buttons; track btn.id) {
@@ -395,7 +296,6 @@
                         </div>
                       }
 
-                      <!-- Lista interactiva clickeable en simulador -->
                       @if (msg.sections && msg.sections.length > 0) {
                         <div class="pt-2 border-t border-slate-100 space-y-1.5">
                           @for (sec of msg.sections; track sec.title) {
@@ -432,7 +332,7 @@
                 [ngModel]="simInput()"
                 (ngModelChange)="simInput.set($event)"
                 (keyup.enter)="sendSimulation()"
-                placeholder="Escribe como un cliente (ej. hola, precios)..."
+                placeholder="Escribe como un cliente (ej. casco, agenda)..."
                 class="flex-1 rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2 text-xs text-slate-800 outline-none"
               />
               <button
@@ -452,7 +352,200 @@
   }
 
   <!-- ========================================================================= -->
-  <!-- TAB 2: CONVERSACIONES (TABLA CON OJO + PAUSA HUMANA)                      -->
+  <!-- TAB 2: PANTALLA DEDICADA PARA ADMINISTRAR PALABRAS CLAVE                  -->
+  <!-- ========================================================================= -->
+  @if (activeTab() === 'keywords') {
+    <div class="space-y-6">
+
+      <!-- Sección 1: Palabras Clave Disparadoras del Bot (Chips) -->
+      <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-black text-slate-900">Palabras Clave de Activación del Bot</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Define qué palabras activan el bot. En chats personales o después de agendar, el bot guardará silencio si el mensaje no contiene alguna de estas palabras.
+            </p>
+          </div>
+
+          <label class="inline-flex items-center gap-3 cursor-pointer shrink-0 select-none">
+            <span class="text-xs font-bold" [ngClass]="settings.only_trigger_on_keywords ? 'text-emerald-700' : 'text-slate-500'">
+              {{ settings.only_trigger_on_keywords ? 'Solo con palabras clave' : 'Responder a todo' }}
+            </span>
+            <input
+              type="checkbox"
+              [(ngModel)]="settings.only_trigger_on_keywords"
+              (ngModelChange)="saveSettings('Modo de activación actualizado.')"
+              class="sr-only peer"
+            />
+            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-[#00C975]"></div>
+          </label>
+        </div>
+
+        <!-- Input para agregar nueva palabra clave -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            [ngModel]="newTriggerKeyword()"
+            (ngModelChange)="newTriggerKeyword.set($event)"
+            (keyup.enter)="addTriggerKeyword()"
+            placeholder="Escribe una palabra clave (ej. casco, lavado, agenda, cita) y presiona Enter..."
+            class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-xs font-medium text-slate-800 outline-none"
+          />
+          <button
+            type="button"
+            (click)="addTriggerKeyword()"
+            [disabled]="!newTriggerKeyword().trim() || savingSettings()"
+            class="px-5 py-2.5 rounded-2xl bg-[#00C975] hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+          >
+            + Agregar palabra
+          </button>
+        </div>
+
+        <!-- Chips de palabras clave activas -->
+        @if (triggerKeywordsList().length === 0) {
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
+            No tienes palabras clave configuradas. Agrega al menos una (como <strong>agenda</strong>, <strong>cita</strong>, <strong>lavado</strong> o <strong>casco</strong>).
+          </div>
+        } @else {
+          <div class="flex flex-wrap gap-2">
+            @for (kw of triggerKeywordsList(); track kw) {
+              <span class="inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold">
+                <span>{{ kw }}</span>
+                <button
+                  type="button"
+                  (click)="testKeywordInSimulator(kw)"
+                  title="Probar esta palabra en el simulador"
+                  class="text-[10px] font-semibold text-emerald-600 hover:text-emerald-900 px-1 cursor-pointer"
+                >
+                  Probar
+                </button>
+                <button
+                  type="button"
+                  (click)="removeTriggerKeyword(kw)"
+                  title="Eliminar palabra clave"
+                  class="w-5 h-5 rounded-full bg-white/80 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  ×
+                </button>
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Sección 2: Reglas de Respuesta Personalizadas (Tabla + Modal CRUD) -->
+      <div class="bg-white rounded-3xl shadow-xs border border-slate-100 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-black text-slate-900">Respuestas Personalizadas por Palabra Clave</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Crea respuestas específicas para preguntas frecuentes (ej. domicilio, medios de pago, garantía, ubicación).
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="openNewRuleModal()"
+            class="px-4 py-2.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+          >
+            + Nueva respuesta automática
+          </button>
+        </div>
+
+        @if (settings.keyword_rules.length === 0) {
+          <div class="p-10 text-center">
+            <p class="text-sm font-bold text-slate-700 mb-1">Aún no tienes respuestas personalizadas</p>
+            <p class="text-xs text-slate-500 mb-4">Puedes crear reglas como "domicilio, recogida" o "nequi, pago" para responder preguntas frecuentes al instante.</p>
+            <button
+              type="button"
+              (click)="openNewRuleModal()"
+              class="px-5 py-2 rounded-full bg-[#00C975] hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+            >
+              Crear primera regla
+            </button>
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">Palabras Clave</th>
+                  <th class="py-3.5 px-4">Respuesta Automática</th>
+                  <th class="py-3.5 px-4">Estado</th>
+                  <th class="py-3.5 px-5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                @for (rule of settings.keyword_rules; track rule.id; let i = $index) {
+                  <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="py-3.5 px-5 max-w-[260px]">
+                      <div class="flex flex-wrap gap-1.5">
+                        @for (k of splitKeywords(rule.keywords); track k) {
+                          <span class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-[#0284C7] text-[11px] font-bold">
+                            {{ k }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+
+                    <td class="py-3.5 px-4 max-w-[360px]">
+                      <p class="text-xs text-slate-700 line-clamp-2 leading-relaxed">{{ rule.response }}</p>
+                    </td>
+
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                      <button
+                        type="button"
+                        (click)="toggleRuleActive(i)"
+                        class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-colors cursor-pointer"
+                        [ngClass]="rule.is_active
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100'
+                          : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'"
+                      >
+                        {{ rule.is_active ? 'Activa' : 'Inactiva' }}
+                      </button>
+                    </td>
+
+                    <td class="py-3.5 px-5 whitespace-nowrap text-right">
+                      <div class="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          (click)="testKeywordInSimulator(rule.keywords)"
+                          title="Probar en simulador"
+                          class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-xs font-semibold text-slate-600 hover:text-sky-600 transition-colors cursor-pointer"
+                        >
+                          Probar
+                        </button>
+                        <button
+                          type="button"
+                          (click)="openEditRuleModal(i)"
+                          title="Editar regla"
+                          class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          (click)="removeKeywordRule(i)"
+                          title="Eliminar regla"
+                          class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- TAB 3: CONVERSACIONES (TABLA CON OJO + PAUSA HUMANA)                      -->
   <!-- ========================================================================= -->
   @if (activeTab() === 'conversations') {
     <!-- Filtros -->
@@ -551,7 +644,6 @@
 
                   <td class="py-3.5 px-5 whitespace-nowrap text-right">
                     <div class="inline-flex items-center gap-1.5">
-                      <!-- Ojo: Ver historial -->
                       <button
                         type="button"
                         (click)="openConversationDetail(conv)"
@@ -564,7 +656,6 @@
                         </svg>
                       </button>
 
-                      <!-- Pausar / Reactivar -->
                       <button
                         type="button"
                         (click)="togglePause(conv)"
@@ -613,6 +704,89 @@
     }
   }
 
+  <!-- Modal: Crear / Editar Regla de Palabra Clave -->
+  @if (showRuleModal()) {
+    <div
+      (click)="closeRuleModal()"
+      class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden"
+      >
+        <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">
+              Respuesta Automática
+            </span>
+            <h3 class="text-base font-black text-slate-900 mt-0.5">
+              {{ editingRuleIndex() === null ? 'Nueva regla por palabra clave' : 'Editar regla' }}
+            </h3>
+          </div>
+          <button
+            type="button"
+            (click)="closeRuleModal()"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              Palabras clave (separadas por coma)
+            </label>
+            <input
+              type="text"
+              maxlength="255"
+              [(ngModel)]="ruleForm.keywords"
+              placeholder="ej: domicilio, recogida, entrega"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              Respuesta automática del bot
+            </label>
+            <textarea
+              rows="4"
+              maxlength="1000"
+              [(ngModel)]="ruleForm.response"
+              placeholder="Escribe la respuesta que enviará el bot cuando detecte estas palabras..."
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 px-4 py-2.5 text-sm text-slate-800 outline-none resize-none"
+            ></textarea>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" [(ngModel)]="ruleForm.is_active" class="rounded border-slate-300 text-emerald-600" />
+            <span>Regla activa</span>
+          </label>
+        </div>
+
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            (click)="closeRuleModal()"
+            class="px-4 py-2 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="saveRuleModal()"
+            class="px-6 py-2 rounded-full bg-[#00C975] hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+          >
+            {{ editingRuleIndex() === null ? 'Guardar regla' : 'Actualizar regla' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- Modal: Historial de Conversación -->
   @if (selectedConversation(); as conv) {
     <div
@@ -623,7 +797,6 @@
         (click)="$event.stopPropagation()"
         class="bg-white rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden"
       >
-        <!-- Header -->
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
           <div class="min-w-0">
             <h3 class="text-base font-black text-slate-900 truncate">{{ conv.contact_name }}</h3>
@@ -650,7 +823,6 @@
           </div>
         </div>
 
-        <!-- Mensajes -->
         <div class="p-5 overflow-y-auto flex-1 bg-[#F4F6F8] space-y-3">
           @if (loadingDetail()) {
             <div class="py-10 text-center text-xs text-slate-500">Cargando historial...</div>
@@ -673,7 +845,6 @@
           }
         </div>
 
-        <!-- Footer -->
         <div class="px-6 py-4 border-t border-slate-100 bg-white flex items-center justify-between gap-3">
           <button
             type="button"
