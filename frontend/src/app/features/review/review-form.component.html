@@ -1,0 +1,266 @@
+<div class="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased flex flex-col">
+
+  <!-- Header Minimalista -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <a routerLink="/" class="flex items-center gap-3 no-underline group min-w-0">
+        @if (context()?.business?.logo_url) {
+          <img
+            [src]="context()?.business?.logo_url"
+            [alt]="context()?.business?.name || 'NÍTIDO'"
+            class="h-13 w-13 rounded-2xl object-cover shadow-sm ring-1 ring-slate-200/80 shrink-0"
+          />
+        } @else {
+          <div class="w-13 h-13 rounded-2xl bg-[#0F172A] text-[#38BDF8] font-black text-base flex items-center justify-center shrink-0">
+            N
+          </div>
+        }
+        <div class="min-w-0">
+          <span class="block text-base font-black tracking-tight text-[#0F172A] leading-none truncate">
+            {{ context()?.business?.name || 'NÍTIDO' }}
+          </span>
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-[#0284C7] mt-1 truncate">
+            {{ context()?.business?.business_type || 'Lavado y Desinfección de Cascos' }}
+          </span>
+        </div>
+      </a>
+
+      <a
+        routerLink="/"
+        class="text-xs font-semibold text-slate-600 hover:text-[#0284C7] px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#BAE6FD] transition-colors no-underline shrink-0"
+      >
+        Ir al portal
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+    <div class="w-full max-w-lg">
+
+      <!-- Estado: Cargando -->
+      @if (loading()) {
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10 text-center">
+          <div class="w-10 h-10 border-3 border-slate-200 border-t-[#0284C7] rounded-full animate-spin mx-auto mb-4"></div>
+          <p class="text-sm font-semibold text-slate-600">Cargando los detalles de tu servicio...</p>
+        </div>
+      }
+
+      <!-- Estado: Error / Enlace inválido -->
+      @else if (errorMessage()) {
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <h1 class="text-xl font-black text-[#0F172A] mb-2">Enlace no disponible</h1>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">{{ errorMessage() }}</p>
+          <a
+            routerLink="/"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#0F172A] text-white text-sm font-bold hover:bg-slate-800 transition-colors no-underline"
+          >
+            Volver al inicio
+          </a>
+        </div>
+      }
+
+      <!-- Estado: Enviado con éxito o ya calificado -->
+      @else if (context() && (submitted() || context()!.already_reviewed)) {
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-7 sm:p-10 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+
+          <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-3">
+            {{ submitted() ? 'Calificación registrada' : 'Servicio ya calificado' }}
+          </span>
+
+          <h1 class="text-2xl font-black text-[#0F172A] tracking-tight mb-2">
+            ¡Muchas gracias, {{ context()!.client_short_name }}!
+          </h1>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">
+            Tu opinión nos ayuda a seguir ofreciendo un servicio impecable y permite que más personas conozcan nuestro trabajo.
+          </p>
+
+          @if (context()!.review) {
+            <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-5 text-left mb-7">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tu reseña</span>
+                <div class="flex items-center gap-0.5">
+                  @for (star of stars; track star) {
+                    <svg
+                      class="w-4 h-4"
+                      [ngClass]="star <= context()!.review!.rating ? 'text-amber-400' : 'text-slate-200'"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  }
+                </div>
+              </div>
+              <p class="text-xs font-semibold text-[#0284C7] mb-1.5">{{ context()!.service_name }}</p>
+              @if (context()!.review!.comment) {
+                <p class="text-sm text-slate-700 leading-relaxed">"{{ context()!.review!.comment }}"</p>
+              } @else {
+                <p class="text-xs text-slate-500 italic">Sin comentario adicional.</p>
+              }
+            </div>
+          }
+
+          <a
+            routerLink="/"
+            class="inline-flex items-center justify-center w-full sm:w-auto px-7 py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold transition-colors no-underline shadow-xs"
+          >
+            Agendar un próximo servicio
+          </a>
+        </div>
+      }
+
+      <!-- Estado: Cita aún no completada -->
+      @else if (context() && !context()!.can_review) {
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10 text-center">
+          <h1 class="text-xl font-black text-[#0F172A] mb-2">Aún no está disponible la calificación</h1>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">
+            Podrás calificar tu servicio de <strong>{{ context()!.service_name }}</strong> una vez que haya sido marcado como completado.
+          </p>
+          <a
+            routerLink="/"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#0F172A] text-white text-sm font-bold hover:bg-slate-800 transition-colors no-underline"
+          >
+            Volver al portal
+          </a>
+        </div>
+      }
+
+      <!-- Estado: Formulario activo de calificación -->
+      @else if (context()) {
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-9">
+          <!-- Contexto del servicio -->
+          <div class="text-center mb-7">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-[#0284C7] bg-[#F0F9FF] border border-[#BAE6FD] px-3.5 py-1 rounded-full mb-3">
+              Tu opinión cuenta
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight leading-tight">
+              ¿Cómo estuvo tu experiencia?
+            </h1>
+            <p class="text-sm text-slate-600 mt-2">
+              Hola <strong>{{ context()!.client_short_name }}</strong>, cuéntanos qué te pareció el servicio recibido.
+            </p>
+          </div>
+
+          <!-- Tarjeta resumen de la cita -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200/70 px-4 py-3.5 mb-7 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Servicio completado</p>
+              <p class="text-sm font-bold text-[#0F172A] truncate mt-0.5">{{ context()!.service_name }}</p>
+            </div>
+            @if (context()!.date_formatted) {
+              <span class="text-xs font-semibold text-slate-500 shrink-0 bg-white px-3 py-1 rounded-full border border-slate-200">
+                {{ context()!.date_formatted }}
+              </span>
+            }
+          </div>
+
+          <!-- Selector de Estrellas -->
+          <div class="mb-7 text-center">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              Calificación general
+            </label>
+            <div
+              class="inline-flex items-center justify-center gap-2 sm:gap-3"
+              (mouseleave)="setHoveredRating(0)"
+            >
+              @for (star of stars; track star) {
+                <button
+                  type="button"
+                  (click)="selectRating(star)"
+                  (mouseenter)="setHoveredRating(star)"
+                  [attr.aria-label]="'Calificar con ' + star + ' estrellas'"
+                  class="p-1.5 rounded-2xl transition-transform duration-150 hover:scale-110 active:scale-95 focus:outline-none cursor-pointer"
+                >
+                  <svg
+                    class="w-10 h-10 sm:w-11 sm:h-11 transition-colors duration-150"
+                    [ngClass]="star <= activeRating() ? 'text-amber-400 drop-shadow-xs' : 'text-slate-200 hover:text-amber-200'"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </button>
+              }
+            </div>
+            <p
+              class="text-sm font-bold mt-2 transition-colors"
+              [ngClass]="activeRating() > 0 ? 'text-[#0284C7]' : 'text-slate-400'"
+            >
+              {{ ratingLabel() }}
+            </p>
+          </div>
+
+          <!-- Comentario -->
+          <div class="mb-5">
+            <label for="review-comment" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Cuéntanos tu experiencia <span class="font-normal text-slate-400">(opcional)</span>
+            </label>
+            <textarea
+              id="review-comment"
+              rows="4"
+              maxlength="1000"
+              [ngModel]="comment()"
+              (ngModelChange)="comment.set($event)"
+              placeholder="¿Cómo quedó tu casco? ¿Qué fue lo que más te gustó de la atención?"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 outline-none transition-all resize-none"
+            ></textarea>
+            <div class="flex justify-end mt-1">
+              <span class="text-[11px] text-slate-400">{{ comment().length }} / 1000</span>
+            </div>
+          </div>
+
+          <!-- Nombre público -->
+          <div class="mb-6">
+            <label for="review-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Nombre a mostrar en tu reseña
+            </label>
+            <input
+              id="review-name"
+              type="text"
+              maxlength="120"
+              [ngModel]="displayName()"
+              (ngModelChange)="displayName.set($event)"
+              placeholder="Tu nombre"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 outline-none transition-all"
+            />
+          </div>
+
+          @if (submitError()) {
+            <div class="mb-5 rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700">
+              {{ submitError() }}
+            </div>
+          }
+
+          <button
+            type="button"
+            (click)="submitReview()"
+            [disabled]="submitting() || rating() === 0"
+            class="w-full py-3.5 px-6 rounded-full font-bold text-sm text-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-[#0284C7] hover:bg-[#0369A1] shadow-sm"
+          >
+            @if (submitting()) {
+              <span>Enviando tu calificación...</span>
+            } @else {
+              <span>Enviar calificación</span>
+            }
+          </button>
+
+          <p class="text-[11px] text-slate-400 text-center mt-4">
+            Reserva #{{ context()!.appointment_number }} · Calificación de cliente verificado
+          </p>
+        </div>
+      }
+
+    </div>
+  </main>
+</div>

@@ -67,6 +67,11 @@ class Service extends Model
         return $this->hasMany(Waitlist::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

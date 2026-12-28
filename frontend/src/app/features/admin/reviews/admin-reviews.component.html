@@ -1,0 +1,443 @@
+<div class="space-y-6">
+
+  <!-- KPI Cards (Nuvex Modern Curve UI - Light Mode) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <!-- Promedio General -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calificación Promedio</p>
+        <div class="flex items-baseline gap-1.5 mt-1.5">
+          <span class="text-3xl font-black text-slate-900">{{ stats().average_rating | number:'1.1-1' }}</span>
+          <span class="text-xs font-bold text-slate-400">/ 5.0</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Satisfacción general</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Total Reseñas -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Reseñas</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().total }}</p>
+        <p class="text-xs text-slate-500 mt-1">Clientes verificados</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- 5 Estrellas -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">5 Estrellas</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().five_star_count }}</p>
+        <p class="text-xs text-slate-500 mt-1">Experiencias excelentes</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Publicadas / Destacadas -->
+    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Visibles en Portal</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">{{ stats().public_count }}</p>
+        <p class="text-xs text-slate-500 mt-1">{{ stats().featured_count }} destacadas</p>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Filtros -->
+  <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-100">
+    <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div class="flex flex-wrap items-center gap-2.5 flex-1">
+        <!-- Búsqueda -->
+        <div class="relative flex-1 min-w-[200px] max-w-sm">
+          <input
+            type="text"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            (keyup.enter)="onFilterChange()"
+            placeholder="Buscar cliente, comentario o servicio..."
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none focus:bg-white focus:border-emerald-500"
+          />
+        </div>
+
+        <!-- Filtro Estrellas -->
+        <select
+          [ngModel]="filterRating()"
+          (ngModelChange)="filterRating.set($event ? +$event : null); onFilterChange()"
+          class="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-emerald-500 cursor-pointer"
+        >
+          <option [ngValue]="null">Todas las estrellas</option>
+          <option [ngValue]="5">5 estrellas</option>
+          <option [ngValue]="4">4 estrellas</option>
+          <option [ngValue]="3">3 estrellas</option>
+          <option [ngValue]="2">2 estrellas</option>
+          <option [ngValue]="1">1 estrella</option>
+        </select>
+
+        <!-- Filtro Visibilidad -->
+        <select
+          [ngModel]="filterVisibility()"
+          (ngModelChange)="filterVisibility.set($event); onFilterChange()"
+          class="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-emerald-500 cursor-pointer"
+        >
+          <option value="all">Todas</option>
+          <option value="public">Visibles en portal</option>
+          <option value="featured">Destacadas</option>
+          <option value="hidden">Ocultas</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="onFilterChange()"
+          class="px-4 py-2 rounded-2xl bg-[#00C975] hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
+        >
+          Filtrar
+        </button>
+        @if (filterRating() || filterVisibility() !== 'all' || searchTerm()) {
+          <button
+            type="button"
+            (click)="clearFilters()"
+            class="px-3.5 py-2 rounded-2xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Limpiar
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Reseñas -->
+  @if (loading()) {
+    <div class="bg-white rounded-3xl p-12 text-center border border-slate-100">
+      <div class="w-8 h-8 border-3 border-slate-200 border-t-emerald-500 rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-xs font-semibold text-slate-500">Cargando calificaciones...</p>
+    </div>
+  } @else if (reviews().length === 0) {
+    <div class="bg-white rounded-3xl p-12 text-center border border-slate-100">
+      <h3 class="text-base font-bold text-slate-800 mb-1">Aún no hay reseñas registradas</h3>
+      <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+        Cuando cambies una cita a estado <strong>Completado</strong>, el cliente recibirá automáticamente un mensaje por WhatsApp con el enlace para calificar el servicio y dejar su comentario.
+      </p>
+    </div>
+  } @else {
+    <div class="bg-white rounded-3xl shadow-xs border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Cliente</th>
+              <th class="py-3.5 px-4">Servicio</th>
+              <th class="py-3.5 px-4">Calificación</th>
+              <th class="py-3.5 px-4">Comentario</th>
+              <th class="py-3.5 px-4">Estado</th>
+              <th class="py-3.5 px-4">Fecha</th>
+              <th class="py-3.5 px-5 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm">
+            @for (review of reviews(); track review.id) {
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <!-- Cliente -->
+                <td class="py-3.5 px-5 whitespace-nowrap">
+                  <div class="font-bold text-slate-900 text-xs sm:text-sm">{{ review.client_name }}</div>
+                  @if (review.appointment_number) {
+                    <div class="text-[11px] text-slate-400 font-medium">#{{ review.appointment_number }}</div>
+                  }
+                </td>
+
+                <!-- Servicio -->
+                <td class="py-3.5 px-4 max-w-[200px]">
+                  <span class="text-xs font-semibold text-slate-700 block truncate" [title]="review.service_name">
+                    {{ review.service_name }}
+                  </span>
+                </td>
+
+                <!-- Calificación -->
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-0.5">
+                      @for (star of stars; track star) {
+                        <svg
+                          class="w-3.5 h-3.5"
+                          [ngClass]="star <= review.rating ? 'text-amber-400' : 'text-slate-200'"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      }
+                    </div>
+                    <span class="text-xs font-bold text-slate-800">{{ review.rating }}.0</span>
+                  </div>
+                </td>
+
+                <!-- Comentario (truncado) -->
+                <td class="py-3.5 px-4 max-w-[260px]">
+                  @if (review.comment) {
+                    <p class="text-xs text-slate-600 truncate" [title]="review.comment">
+                      "{{ review.comment }}"
+                    </p>
+                  } @else {
+                    <span class="text-xs text-slate-400 italic">Sin comentario</span>
+                  }
+                </td>
+
+                <!-- Estado -->
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5">
+                    @if (review.is_public) {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        Visible
+                      </span>
+                    } @else {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500">
+                        Oculta
+                      </span>
+                    }
+
+                    @if (review.is_featured) {
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/70">
+                        Destacada
+                      </span>
+                    }
+                  </div>
+                </td>
+
+                <!-- Fecha -->
+                <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500 font-medium">
+                  {{ review.date_formatted || '-' }}
+                </td>
+
+                <!-- Acciones -->
+                <td class="py-3.5 px-5 whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <!-- Ojo: Ver detalle de la reseña -->
+                    <button
+                      type="button"
+                      (click)="openDetail(review)"
+                      title="Ver detalle de la reseña"
+                      class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-600 hover:text-sky-600 inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+
+                    <!-- Eliminar -->
+                    <button
+                      type="button"
+                      (click)="deleteReview(review)"
+                      [disabled]="busyId() === review.id"
+                      title="Eliminar reseña"
+                      class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación integrada al pie de la tabla -->
+      @if (lastPage() > 1) {
+        <div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 bg-slate-50/50">
+          <span class="text-xs text-slate-500 font-medium">
+            Página {{ currentPage() }} de {{ lastPage() }} ({{ totalItems() }} reseñas)
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="loadReviews(currentPage() - 1)"
+              [disabled]="currentPage() <= 1"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              Anterior
+            </button>
+            <button
+              type="button"
+              (click)="loadReviews(currentPage() + 1)"
+              [disabled]="currentPage() >= lastPage()"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              Siguiente
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Modal: Detalle Completo de la Reseña -->
+  @if (selectedReview(); as review) {
+    <div
+      (click)="closeDetail()"
+      class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden"
+      >
+        <!-- Header -->
+        <div class="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">
+              Detalle de Reseña
+            </span>
+            <h3 class="text-lg font-black text-slate-900 truncate mt-0.5">
+              {{ review.client_name }}
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              {{ review.service_name }}
+              @if (review.appointment_number) {
+                <span> · #{{ review.appointment_number }}</span>
+              }
+            </p>
+          </div>
+
+          <button
+            type="button"
+            (click)="closeDetail()"
+            aria-label="Cerrar detalle"
+            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-5">
+          <!-- Estrellas y Fecha -->
+          <div class="flex items-center justify-between gap-3 bg-slate-50 rounded-2xl px-4 py-3 border border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-0.5">
+                @for (star of stars; track star) {
+                  <svg
+                    class="w-5 h-5"
+                    [ngClass]="star <= review.rating ? 'text-amber-400' : 'text-slate-200'"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                }
+              </div>
+              <span class="text-sm font-black text-slate-900">{{ review.rating }}.0 / 5.0</span>
+            </div>
+            <span class="text-xs font-medium text-slate-500">
+              {{ review.date_formatted || '-' }}
+            </span>
+          </div>
+
+          <!-- Comentario completo -->
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Comentario del cliente</p>
+            @if (review.comment) {
+              <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                "{{ review.comment }}"
+              </div>
+            } @else {
+              <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-xs text-slate-400 italic">
+                El cliente registró su calificación de {{ review.rating }} estrellas sin comentario escrito.
+              </div>
+            }
+          </div>
+
+          <!-- Datos adicionales -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-2xl border border-slate-100 p-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">WhatsApp</span>
+              <span class="font-semibold text-slate-800 mt-0.5 block">{{ review.client_phone || 'No registrado' }}</span>
+            </div>
+            <div class="rounded-2xl border border-slate-100 p-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Fecha del servicio</span>
+              <span class="font-semibold text-slate-800 mt-0.5 block">{{ review.appointment_date || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Acciones de moderación y promoción -->
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button
+              type="button"
+              (click)="togglePublic(review)"
+              [disabled]="busyId() === review.id"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50"
+              [ngClass]="review.is_public
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+            >
+              {{ review.is_public ? 'Visible en portal' : 'Publicar en portal' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="toggleFeatured(review)"
+              [disabled]="busyId() === review.id"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50"
+              [ngClass]="review.is_featured
+                ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+            >
+              {{ review.is_featured ? 'Destacada' : 'Destacar' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="copyTestimonial(review)"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              {{ copiedId() === review.id ? 'Copiado' : 'Copiar para redes' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
+          <button
+            type="button"
+            (click)="deleteReview(review)"
+            [disabled]="busyId() === review.id"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            Eliminar reseña
+          </button>
+          <button
+            type="button"
+            (click)="closeDetail()"
+            class="px-5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

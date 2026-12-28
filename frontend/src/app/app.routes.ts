@@ -7,6 +7,12 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./features/booking/booking.component').then(m => m.BookingComponent)
   },
+
+  // Calificación Pública de Servicio Completado (desde enlace de WhatsApp)
+  {
+    path: 'calificar/:appointmentNumber',
+    loadComponent: () => import('./features/review/review-form.component').then(m => m.ReviewFormComponent)
+  },
   
   // Acceso Administrativo (Login sin Layout)
   {
@@ -44,6 +50,10 @@ export const routes: Routes = [
       { 
         path: 'servicios', 
         loadComponent: () => import('./features/admin/services/admin-services.component').then(m => m.AdminServicesComponent) 
+      },
+      { 
+        path: 'resenas', 
+        loadComponent: () => import('./features/admin/reviews/admin-reviews.component').then(m => m.AdminReviewsComponent) 
       },
       { 
         path: 'horarios', 

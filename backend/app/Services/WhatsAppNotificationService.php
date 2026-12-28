@@ -959,6 +959,48 @@ class WhatsAppNotificationService
     }
 
     /**
+     * 9. Invitación a calificar el servicio cuando la cita cambia a estado COMPLETADO.
+     */
+    public function sendServiceReviewInvitation(Appointment $appointment): bool
+    {
+        $clientPhone = $appointment->client_phone;
+        if (blank($clientPhone)) {
+            return false;
+        }
+
+        $appointment->loadMissing(['tenant', 'service', 'customer']);
+        $salonName = $appointment->tenant?->name ?: config('app.name', 'NÍTIDO');
+        $clientName = $appointment->getNotificationClientName();
+        $serviceName = $appointment->services_names ?: ($appointment->service?->name ?? 'Servicio');
+        $appointmentNumber = (string) ($appointment->appointment_number ?? $appointment->id);
+        $reviewToken = $appointment->generateSecurityToken();
+        $reviewUrl = url("/calificar/{$appointmentNumber}?token={$reviewToken}");
+
+        $message = "*Gracias por confiar en {$salonName}*\n\n"
+            . "Hola {$clientName}, tu servicio de *{$serviceName}* ha sido completado.\n\n"
+            . "Tu opinión es muy importante para seguir mejorando y ayudar a otros clientes a conocer nuestro trabajo. "
+            . "Toma menos de 1 minuto calificar tu experiencia y dejarnos tu comentario aquí:\n"
+            . "{$reviewUrl}\n\n"
+            . "Gracias por elegirnos. Te esperamos pronto.";
+
+        return $this->dispatchAppointmentNotification(
+            appointment: $appointment,
+            phone: $clientPhone,
+            message: $message,
+            templateKey: 'appointment_completed',
+            templateParams: [
+                $clientName,
+                $serviceName,
+                $salonName,
+                $reviewUrl,
+            ],
+            extraContext: [
+                'review_url' => $reviewUrl,
+            ]
+        );
+    }
+
+    /**
      * Orquesta el envío de una notificación de cita adaptándose automáticamente a Meta Cloud API (Plantillas + Texto) o Evolution API.
      */
     protected function dispatchAppointmentNotification(
@@ -1890,6 +1932,23 @@ class WhatsAppNotificationService
                 'variable_keys' => ['apodo', 'servicio', 'fecha_hora', 'motivo', 'link_portal'],
                 'trigger' => 'Al cancelar una reserva desde el portal o el panel administrativo.',
             ],
+            'nitido_calificar_servicio' => [
+                'key' => 'nitido_calificar_servicio',
+                'name' => 'nitido_calificar_servicio',
+                'display_name' => 'NÍTIDO · Calificar Servicio Completado',
+                'description' => 'Se envía automáticamente al cliente cuando su cita cambia a estado Completado para que califique el servicio y deje un comentario.',
+                'category' => 'UTILITY',
+                'language' => 'es_CO',
+                'body' => "Hola {{1}}, tu servicio de {{2}} en {{3}} ha sido completado.\n\nNos encantaría conocer tu opinión. Toma menos de 1 minuto calificar tu experiencia y dejarnos tu comentario aquí:\n{{4}}\n\nGracias por confiar en nosotros.",
+                'samples' => [
+                    'Carlos',
+                    'Lavado Integral Nítido',
+                    'NÍTIDO',
+                    'https://nitido.nuvex-tecnologia.com/calificar/NT-261224-8HZN?token=xyz123',
+                ],
+                'variable_keys' => ['apodo', 'servicio', 'salon', 'link_calificacion'],
+                'trigger' => 'Automáticamente al marcar una cita como Completado.',
+            ],
             'nitido_reactivacion_cascos' => [
                 'key' => 'nitido_reactivacion_cascos',
                 'name' => 'nitido_reactivacion_cascos',
@@ -1926,6 +1985,7 @@ class WhatsAppNotificationService
             ['key' => 'fecha_hora', 'label' => 'Fecha y Referencia Horaria', 'sample' => 'jueves 24 de diciembre a partir de las 5:00 PM', 'token' => '{{fecha_hora}}'],
             ['key' => 'precio_total', 'label' => 'Valor del Servicio', 'sample' => '$30.000 COP', 'token' => '{{precio_total}}'],
             ['key' => 'link_comprobante', 'label' => 'Enlace al Resumen de Reserva', 'sample' => 'https://nitido.nuvex-tecnologia.com/reserva/confirmacion/NT-261224-8HZN', 'token' => '{{link_comprobante}}'],
+            ['key' => 'link_calificacion', 'label' => 'Enlace para Calificar el Servicio', 'sample' => 'https://nitido.nuvex-tecnologia.com/calificar/NT-261224-8HZN?token=xyz123', 'token' => '{{link_calificacion}}'],
             ['key' => 'motivo', 'label' => 'Motivo de Cancelación', 'sample' => 'Cancelación solicitada por el cliente', 'token' => '{{motivo}}'],
             ['key' => 'horario_previo', 'label' => 'Fecha Previa Reprogramada', 'sample' => 'jueves 24 de diciembre', 'token' => '{{horario_previo}}'],
             ['key' => 'telefono_cliente', 'label' => 'WhatsApp del Cliente', 'sample' => '3106080402', 'token' => '{{telefono_cliente}}'],
@@ -1982,6 +2042,8 @@ class WhatsAppNotificationService
             'alerta_nueva_cita_admin' => 'nitido_alerta_nueva_cita',
             'appointment_cancelled' => 'nitido_cita_cancelada',
             'cita_cancelada' => 'nitido_cita_cancelada',
+            'appointment_completed' => 'nitido_calificar_servicio',
+            'calificar_servicio' => 'nitido_calificar_servicio',
             'appointment_rescheduled' => 'nitido_cita_reagendada',
             'cita_reagendada' => 'nitido_cita_reagendada',
             'reminder_24h' => 'nitido_recordatorio_24h',
@@ -2187,6 +2249,9 @@ class WhatsAppNotificationService
         $confirmationUrl = $extraContext['confirmation_url']
             ?? url("/reserva/confirmar/{$apptNum}?token=" . $appointment->generateSecurityToken());
 
+        $reviewUrl = $extraContext['review_url']
+            ?? url("/calificar/{$apptNum}?token=" . $appointment->generateSecurityToken());
+
         $dict = [
             'apodo' => $clientName,
             'cliente' => $clientName,
@@ -2202,6 +2267,7 @@ class WhatsAppNotificationService
             'saldo_restante' => "\${$remaining} COP",
             'link_comprobante' => $voucherUrl,
             'link_confirmacion' => $confirmationUrl,
+            'link_calificacion' => $reviewUrl,
             'link_portal' => url('/'),
             'motivo' => $reason,
             'horario_previo' => $prevDate,

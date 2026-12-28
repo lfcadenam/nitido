@@ -11,6 +11,7 @@ use App\Observers\AppointmentObserver;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -24,6 +25,7 @@ class Appointment extends Model
     public bool $skipObserverAdminWhatsApp = false;
     public bool $skipObserverConfirmWhatsApp = false;
     public bool $skipObserverCancelWhatsApp = false;
+    public bool $skipObserverCompletedWhatsApp = false;
 
     public function setAttribute($key, $value)
     {
@@ -33,6 +35,7 @@ class Appointment extends Model
             'skipObserverRescheduleWhatsApp',
             'skipObserverConfirmWhatsApp',
             'skipObserverCancelWhatsApp',
+            'skipObserverCompletedWhatsApp',
         ], true)) {
             $this->{$key} = (bool) $value;
             return $this;
@@ -48,7 +51,8 @@ class Appointment extends Model
             $this->attributes['skipObserverAdminWhatsApp'],
             $this->attributes['skipObserverRescheduleWhatsApp'],
             $this->attributes['skipObserverConfirmWhatsApp'],
-            $this->attributes['skipObserverCancelWhatsApp']
+            $this->attributes['skipObserverCancelWhatsApp'],
+            $this->attributes['skipObserverCompletedWhatsApp']
         );
 
         return parent::save($options);
@@ -350,6 +354,11 @@ class Appointment extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
     }
 
     /**

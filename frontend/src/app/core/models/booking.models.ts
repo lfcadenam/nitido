@@ -12,6 +12,8 @@ export interface Service {
   is_active: boolean;
   is_favorite?: boolean;
   featured?: boolean;
+  reviews_count?: number;
+  average_rating?: number;
 }
 
 export interface AvailableSlot {
@@ -133,4 +135,61 @@ export interface SalonProfile {
   require_deposit?: boolean;
   working_days?: number[];
 }
+
+export interface PublicReview {
+  id: number;
+  client_name: string;
+  service_id?: number | null;
+  service_name: string;
+  rating: number;
+  comment: string | null;
+  is_featured?: boolean;
+  created_at?: string;
+  date_formatted?: string;
+}
+
+export interface PublicReviewsData {
+  summary: {
+    average_rating: number;
+    total_reviews: number;
+  };
+  reviews: PublicReview[];
+  meta?: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface AppointmentReviewContext {
+  appointment_number: string;
+  client_name: string;
+  client_short_name: string;
+  service_name: string;
+  date_formatted: string | null;
+  status: string;
+  can_review: boolean;
+  already_reviewed: boolean;
+  review: {
+    rating: number;
+    comment: string | null;
+    client_name: string;
+    created_at?: string;
+    date_formatted?: string;
+  } | null;
+  business: {
+    name: string;
+    business_type: string;
+    logo_url: string | null;
+  };
+}
+
+export interface SubmitReviewPayload {
+  token: string;
+  rating: number;
+  comment?: string;
+  client_name?: string;
+}
+
 

@@ -111,6 +111,22 @@ class AppointmentObserver
             }
         }
 
+        // 3. Detectar si el estado transitó a COMPLETADO -> Invitar al cliente a calificar el servicio
+        if (
+            !$appointment->skipObserverCompletedWhatsApp
+            && $appointment->wasChanged('status')
+            && $appointment->status === AppointmentStatus::COMPLETED
+        ) {
+            $originalStatus = $appointment->getOriginal('status');
+            if ($originalStatus !== AppointmentStatus::COMPLETED && $originalStatus !== AppointmentStatus::COMPLETED->value) {
+                try {
+                    $this->whatsAppService->sendServiceReviewInvitation($appointment);
+                } catch (\Throwable $e) {
+                    Log::warning("No se pudo enviar WhatsApp de calificación de servicio para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                }
+            }
+        }
+
         // Si cambió el horario, fecha o estado, recalcular el almuerzo de la fecha afectada
         if ($appointment->wasChanged(['status', 'start_time', 'end_time', 'appointment_date'])) {
             $this->availabilityService->recalculateLunchForDate($appointment->appointment_date, $appointment->tenant_id);

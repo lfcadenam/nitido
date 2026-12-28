@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\v1\Admin\AppointmentAdminController;
 use App\Http\Controllers\Api\v1\Admin\BlockedSlotAdminController;
 use App\Http\Controllers\Api\v1\Admin\CalendarAdminController;
 use App\Http\Controllers\Api\v1\Admin\CustomerAdminController;
+use App\Http\Controllers\Api\v1\Admin\ReviewAdminController;
 use App\Http\Controllers\Api\v1\Admin\ServiceAdminController;
 use App\Http\Controllers\Api\v1\Admin\WaitlistAdminController;
 use App\Http\Controllers\Api\v1\Admin\WhatsAppAdminController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\v1\AvailabilityController;
 use App\Http\Controllers\Api\v1\IntegrationController;
 use App\Http\Controllers\Api\v1\MetaWhatsAppWebhookController;
 use App\Http\Controllers\Api\v1\PaymentController;
+use App\Http\Controllers\Api\v1\ReviewController;
 use App\Http\Controllers\Api\v1\ServiceController;
 use App\Http\Controllers\Api\v1\SuperAdmin\SuperAdminController;
 use App\Http\Controllers\Api\v1\TenantProfileController;
@@ -62,6 +64,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/availability/month', [AvailabilityController::class, 'month']);
             Route::get('/availability/dates', [AvailabilityController::class, 'dates']);
             Route::get('/payments/nequi-info', [PaymentController::class, 'getNequiInfo']);
+            Route::get('/reviews/public', [ReviewController::class, 'publicIndex']);
         });
 
         // --- Endpoints Sensibles (60 peticiones/minuto) ---
@@ -76,6 +79,10 @@ Route::prefix('v1')->group(function () {
             Route::post('/appointments/confirm-attendance/{appointmentNumber}', [AppointmentBookingController::class, 'confirmAttendanceApi']);
             Route::post('/appointments/{appointmentNumber}/cancel', [AppointmentBookingController::class, 'cancelAppointmentApi']);
             Route::post('/appointments/{appointmentNumber}/reschedule', [AppointmentBookingController::class, 'rescheduleAppointmentApi']);
+
+            // Calificaciones y Reseñas de Servicio Completado (con Token de Seguridad)
+            Route::get('/reviews/appointment/{appointmentNumber}', [ReviewController::class, 'showForAppointment']);
+            Route::post('/reviews/appointment/{appointmentNumber}', [ReviewController::class, 'storeForAppointment']);
 
             // Pasarela de Pago
             Route::post('/payments/bold/checkout', [PaymentController::class, 'createBoldCheckout']);
@@ -181,6 +188,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/broadcasts', [WhatsAppBroadcastAdminController::class, 'store']);
         Route::post('/broadcasts/test', [WhatsAppBroadcastAdminController::class, 'sendTest']);
         Route::get('/broadcasts/{id}', [WhatsAppBroadcastAdminController::class, 'show']);
+
+        // Calificaciones y Reseñas de Clientes
+        Route::get('/reviews', [ReviewAdminController::class, 'index']);
+        Route::patch('/reviews/{id}', [ReviewAdminController::class, 'update']);
+        Route::delete('/reviews/{id}', [ReviewAdminController::class, 'destroy']);
     });
 
     // =========================================================================

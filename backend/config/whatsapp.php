@@ -43,6 +43,7 @@ return [
             'reminder_24h' => env('WHATSAPP_TEMPLATE_REMINDER_24H', 'nitido_recordatorio_24h'),
             'appointment_rescheduled' => env('WHATSAPP_TEMPLATE_RESCHEDULED', 'nitido_cita_reagendada'),
             'appointment_cancelled' => env('WHATSAPP_TEMPLATE_CANCELLED', 'nitido_cita_cancelada'),
+            'appointment_completed' => env('WHATSAPP_TEMPLATE_COMPLETED', 'nitido_calificar_servicio'),
             'reactivation_30d' => env('WHATSAPP_TEMPLATE_REACTIVATION', 'nitido_reactivacion_cascos'),
         ],
     ],

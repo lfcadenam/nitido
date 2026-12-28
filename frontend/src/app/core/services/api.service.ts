@@ -10,7 +10,10 @@ import {
   AppointmentBookingRequest, 
   AppointmentResponse,
   NequiInfoResponse,
-  SalonProfile
+  SalonProfile,
+  PublicReviewsData,
+  AppointmentReviewContext,
+  SubmitReviewPayload
 } from '../models/booking.models';
 
 @Injectable({
@@ -30,7 +33,9 @@ export class ApiService {
         return list.map(s => ({
           ...s,
           price: Number(s.price || s.base_price || 0),
-          deposit_amount: Number(s.deposit_amount || 0)
+          deposit_amount: Number(s.deposit_amount || 0),
+          reviews_count: Number(s.reviews_count || 0),
+          average_rating: Number(s.average_rating || 0)
         }));
       }),
       catchError(err => {
@@ -188,5 +193,53 @@ export class ApiService {
     if (token) payload.token = token;
     if (phone) payload.phone = phone;
     return this.http.post<{ success: boolean; message: string; data?: any }>(`${this.baseUrl}/appointments/confirm-attendance/${encodeURIComponent(clean)}`, payload);
+  }
+
+  getPublicReviews(limit: number = 9, serviceId?: number): Observable<PublicReviewsData> {
+    let params = new HttpParams().set('limit', limit.toString());
+    if (serviceId) {
+      params = params.set('service_id', serviceId.toString());
+    }
+    return this.http.get<{ success: boolean; data?: PublicReviewsData }>(`${this.baseUrl}/reviews/public`, { params }).pipe(
+      map(res => res?.data || { summary: { average_rating: 0, total_reviews: 0 }, reviews: [] }),
+      catchError(() => of({ summary: { average_rating: 0, total_reviews: 0 }, reviews: [] }))
+    );
+  }
+
+  getServiceReviewsPaginated(serviceId: number, page: number = 1, perPage: number = 5): Observable<PublicReviewsData> {
+    const params = new HttpParams()
+      .set('service_id', serviceId.toString())
+      .set('page', page.toString())
+      .set('per_page', perPage.toString());
+
+    return this.http.get<{ success: boolean; data?: PublicReviewsData }>(`${this.baseUrl}/reviews/public`, { params }).pipe(
+      map(res => res?.data || {
+        summary: { average_rating: 0, total_reviews: 0 },
+        reviews: [],
+        meta: { current_page: 1, last_page: 1, per_page: perPage, total: 0 }
+      }),
+      catchError(() => of({
+        summary: { average_rating: 0, total_reviews: 0 },
+        reviews: [],
+        meta: { current_page: 1, last_page: 1, per_page: perPage, total: 0 }
+      }))
+    );
+  }
+
+  getAppointmentReviewContext(appointmentNumber: string, token: string): Observable<{ success: boolean; data?: AppointmentReviewContext; message?: string; code?: string }> {
+    const clean = appointmentNumber.trim();
+    const params = new HttpParams().set('token', token.trim());
+    return this.http.get<{ success: boolean; data?: AppointmentReviewContext; message?: string; code?: string }>(
+      `${this.baseUrl}/reviews/appointment/${encodeURIComponent(clean)}`,
+      { params }
+    );
+  }
+
+  submitAppointmentReview(appointmentNumber: string, payload: SubmitReviewPayload): Observable<{ success: boolean; message: string; data?: any }> {
+    const clean = appointmentNumber.trim();
+    return this.http.post<{ success: boolean; message: string; data?: any }>(
+      `${this.baseUrl}/reviews/appointment/${encodeURIComponent(clean)}`,
+      payload
+    );
   }
 }

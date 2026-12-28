@@ -41,6 +41,7 @@ export class AdminLayoutComponent implements OnInit {
       case 'calendario': return 'CALENDARIO DE CITAS';
       case 'citas': return 'CITAS & RESERVAS';
       case 'servicios': return 'CATÁLOGO DE SERVICIOS';
+      case 'resenas': return 'CALIFICACIONES & RESEÑAS';
       case 'clientes': return 'CLIENTAS (CRM)';
       case 'horarios': return 'HORARIOS & PAUSAS';
       case 'bloqueos': return 'BLOQUEOS DE HORARIO';

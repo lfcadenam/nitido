@@ -41,6 +41,7 @@ class AppointmentAdminController extends Controller
             ->with([
                 'service:id,name,duration_minutes,base_price,deposit_amount',
                 'customer' => fn ($q) => $q->select('id', 'tenant_id', 'name', 'phone', 'email', 'is_legacy')->withCount('appointments'),
+                'review:id,appointment_id,rating,comment,is_public,created_at',
             ]);
 
         // Filtro por fecha específica o rango
@@ -655,7 +656,9 @@ class AppointmentAdminController extends Controller
         $sent = false;
 
         try {
-            if ($appointment->status === AppointmentStatus::CONFIRMED) {
+            if ($appointment->status === AppointmentStatus::COMPLETED) {
+                $sent = $whatsAppService->sendServiceReviewInvitation($appointment);
+            } elseif ($appointment->status === AppointmentStatus::CONFIRMED) {
                 $sent = $whatsAppService->sendBookingConfirmation($appointment);
             } elseif ($appointment->status === AppointmentStatus::CANCELLED) {
                 $sent = $whatsAppService->sendAppointmentCancelled($appointment, $appointment->cancellation_reason);
@@ -730,6 +733,13 @@ class AppointmentAdminController extends Controller
                 'admin_notes' => $appointment->admin_notes,
                 'client_notes' => $appointment->client_notes,
             ],
+            'review' => $appointment->relationLoaded('review') && $appointment->review ? [
+                'id' => $appointment->review->id,
+                'rating' => (int) $appointment->review->rating,
+                'comment' => $appointment->review->comment,
+                'is_public' => (bool) $appointment->review->is_public,
+                'created_at' => $appointment->review->created_at?->toIso8601String(),
+            ] : null,
             'created_at' => $appointment->created_at?->toIso8601String(),
         ];
 

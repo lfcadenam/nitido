@@ -5,7 +5,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { ApiService } from '../../core/services/api.service';
 import { StorageService } from '../../core/services/storage.service';
 import { NuvexNotificationService } from '../../core/services/nuvex-notification.service';
-import { Service, AvailableSlot, AvailableDateItem, ClientProfile, AppointmentResponse, SalonProfile } from '../../core/models/booking.models';
+import { Service, AvailableSlot, AvailableDateItem, ClientProfile, AppointmentResponse, SalonProfile, PublicReview } from '../../core/models/booking.models';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -39,6 +39,21 @@ export class BookingComponent implements OnInit {
   services = signal<Service[]>([]);
   selectedService = signal<Service | null>(null);
   detailService = signal<Service | null>(null);
+
+  // Public Client Reviews (Testimonios verificados)
+  publicReviews = signal<PublicReview[]>([]);
+  reviewsSummary = signal<{ average_rating: number; total_reviews: number }>({ average_rating: 0, total_reviews: 0 });
+  readonly reviewStars = [1, 2, 3, 4, 5];
+
+  // Service-specific Reviews Modal (paginación de 5 opiniones por página)
+  serviceReviewsModalOpen = signal<boolean>(false);
+  serviceReviewsTarget = signal<Service | null>(null);
+  serviceReviewsList = signal<PublicReview[]>([]);
+  serviceReviewsLoading = signal<boolean>(false);
+  serviceReviewsPage = signal<number>(1);
+  serviceReviewsLastPage = signal<number>(1);
+  serviceReviewsTotal = signal<number>(0);
+  serviceReviewsAverage = signal<number>(0);
 
   // Category Filter Tabs (NÍTIDO · Lavado de Cascos)
   categories = [
@@ -303,6 +318,65 @@ export class BookingComponent implements OnInit {
     this.loadSalonProfile();
     this.loadServices();
     this.loadNequiInfo();
+    this.loadPublicReviews();
+  }
+
+  loadPublicReviews(): void {
+    this.api.getPublicReviews(6).subscribe(data => {
+      if (data) {
+        this.reviewsSummary.set(data.summary);
+        this.publicReviews.set(data.reviews || []);
+      }
+    });
+  }
+
+  openServiceReviewsModal(event: Event, service: Service): void {
+    event.stopPropagation();
+    this.serviceReviewsTarget.set(service);
+    this.serviceReviewsAverage.set(Number(service.average_rating || 0));
+    this.serviceReviewsTotal.set(Number(service.reviews_count || 0));
+    this.serviceReviewsPage.set(1);
+    this.serviceReviewsLastPage.set(1);
+    this.serviceReviewsList.set([]);
+    this.serviceReviewsModalOpen.set(true);
+    this.loadServiceReviewsPage(service.id, 1);
+  }
+
+  closeServiceReviewsModal(): void {
+    this.serviceReviewsModalOpen.set(false);
+  }
+
+  loadServiceReviewsPage(serviceId: number, page: number): void {
+    this.serviceReviewsLoading.set(true);
+    this.api.getServiceReviewsPaginated(serviceId, page, 5).subscribe({
+      next: (data) => {
+        this.serviceReviewsLoading.set(false);
+        this.serviceReviewsList.set(data?.reviews || []);
+        this.serviceReviewsAverage.set(data?.summary?.average_rating ?? 0);
+        this.serviceReviewsTotal.set(data?.summary?.total_reviews ?? 0);
+        this.serviceReviewsPage.set(data?.meta?.current_page ?? page);
+        this.serviceReviewsLastPage.set(data?.meta?.last_page ?? 1);
+      },
+      error: () => {
+        this.serviceReviewsLoading.set(false);
+      }
+    });
+  }
+
+  goToServiceReviewsPage(page: number): void {
+    const target = this.serviceReviewsTarget();
+    if (!target || page < 1 || page > this.serviceReviewsLastPage() || this.serviceReviewsLoading()) {
+      return;
+    }
+    this.loadServiceReviewsPage(target.id, page);
+  }
+
+  bookFromReviewsModal(): void {
+    const target = this.serviceReviewsTarget();
+    this.closeServiceReviewsModal();
+    if (target) {
+      this.selectService(target);
+    }
   }
 
   loadSalonProfile(): void {

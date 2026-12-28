@@ -8,6 +8,7 @@ export type AdminSection =
   | 'calendario' 
   | 'citas' 
   | 'servicios' 
+  | 'resenas'
   | 'clientes' 
   | 'horarios' 
   | 'bloqueos'
@@ -59,7 +60,7 @@ export class AdminNavigationService {
     const segments = url.split('/').filter(Boolean);
     const lastSegment = segments[segments.length - 1] as AdminSection;
     const validSections: AdminSection[] = [
-      'escritorio', 'calendario', 'citas', 'servicios', 'clientes',
+      'escritorio', 'calendario', 'citas', 'servicios', 'resenas', 'clientes',
       'horarios', 'bloqueos', 'espera', 'whatsapp', 'plantillas', 'difusion', 'superadmin'
     ];
 
