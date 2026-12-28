@@ -150,6 +150,11 @@ class WhatsAppBotService
             isSimulation: false
         );
 
+        // Si el bot está en modo "solo palabras clave" y el mensaje no activó ninguna, guardar silencio total
+        if ($reply === null) {
+            return;
+        }
+
         // 8. Actualizar estado y contexto de la conversación
         if (!empty($reply['trigger_handoff'])) {
             $pauseMinutes = max(5, (int) ($settings->handoff_pause_minutes ?: 720));
@@ -162,7 +167,7 @@ class WhatsAppBotService
             ]);
         } else {
             $conversation->update([
-                'current_step' => $reply['step'] ?? 'menu',
+                'current_step' => $reply['step'] ?? 'idle',
                 'context' => array_key_exists('next_context', $reply) ? $reply['next_context'] : $currentContext,
             ]);
         }
@@ -213,10 +218,29 @@ class WhatsAppBotService
             isSimulation: true
         );
 
+        if ($reply === null) {
+            return [
+                'bot_enabled' => (bool) $settings->is_enabled,
+                'ignored' => true,
+                'intent' => 'ignored_no_keyword',
+                'step' => $currentStep ?? 'idle',
+                'context' => $context,
+                'type' => 'text',
+                'header' => null,
+                'body' => '[Silencio] El bot no responderá a este mensaje porque no contiene ninguna palabra clave configurada.',
+                'footer' => null,
+                'button_label' => null,
+                'buttons' => [],
+                'sections' => [],
+                'trigger_handoff' => false,
+            ];
+        }
+
         return [
             'bot_enabled' => (bool) $settings->is_enabled,
+            'ignored' => false,
             'intent' => $reply['intent'] ?? 'menu',
-            'step' => $reply['step'] ?? 'menu',
+            'step' => $reply['step'] ?? 'idle',
             'context' => array_key_exists('next_context', $reply) ? ($reply['next_context'] ?? []) : $context,
             'type' => $reply['type'] ?? 'text',
             'header' => $reply['header'] ?? null,
@@ -241,11 +265,12 @@ class WhatsAppBotService
         array $context = [],
         string $clientPhone = '',
         bool $isSimulation = false
-    ): array {
+    ): ?array {
         $normalized = $this->normalizeText($rawText);
+        $onlyKeywords = (bool) ($settings->only_trigger_on_keywords ?? true);
 
-        // 1. Cancelación o regreso al menú en cualquier momento
-        if ($interactiveId === self::BTN_MENU || $this->matchesAny($normalized, ['cancelar', 'menu', 'inicio'])) {
+        // 1. Interacciones de botones/listas siempre se atienden
+        if ($interactiveId === self::BTN_MENU) {
             return $this->buildMainMenuReply(
                 $tenant,
                 $settings->welcome_message ?: WhatsAppBotSetting::defaultValues($tenant)['welcome_message'],
@@ -253,18 +278,26 @@ class WhatsAppBotService
             );
         }
 
-        // 2. Asesor humano (prioridad global)
-        if ($interactiveId === self::BTN_HUMAN || $this->matchesAny($normalized, ['asesor', 'humano', 'persona', 'reclamo', 'queja', 'soporte'])) {
+        if ($interactiveId === self::BTN_HUMAN) {
             return $this->buildHumanHandoffReply($tenant, $settings);
         }
 
-        // 3. Flujo de agendamiento — Paso 4: Confirmar y crear cita
         if ($interactiveId === self::BTN_CONFIRM_BOOKING) {
             return $this->completeWhatsAppBooking($tenant, $context, $clientPhone, $isSimulation);
         }
 
-        // 4. Flujo de agendamiento — Paso 3: Recibir nombre si estábamos pidiéndolo
+        // 2. Si estamos en medio de pedir el nombre del cliente para cerrar su cita
         if ($currentStep === 'book_ask_name' && empty($interactiveId)) {
+            if ($this->matchesAny($normalized, ['cancelar', 'salir'])) {
+                return [
+                    'intent' => 'book_cancelled',
+                    'step' => 'idle',
+                    'next_context' => null,
+                    'type' => 'text',
+                    'body' => 'Reserva cancelada. Cuando quieras agendar nuevamente, escribe "Agenda" o "Lavado".',
+                ];
+            }
+
             $enteredName = trim(preg_replace('/\s+/', ' ', $rawText));
             if (mb_strlen($enteredName) < 2) {
                 return [
@@ -272,7 +305,7 @@ class WhatsAppBotService
                     'step' => 'book_ask_name',
                     'next_context' => $context,
                     'type' => 'text',
-                    'body' => 'Por favor escribe tu nombre completo (mínimo 2 letras) para continuar con tu reserva, o escribe "cancelar" para volver al menú.',
+                    'body' => 'Por favor escribe tu nombre completo (mínimo 2 letras) para continuar con tu reserva, o escribe "cancelar".',
                 ];
             }
 
@@ -280,7 +313,7 @@ class WhatsAppBotService
             return $this->buildBookingConfirmationReply($tenant, $context);
         }
 
-        // 5. Flujo de agendamiento — Paso 2: Selección de fecha disponible (sin horarios)
+        // 3. Flujo interactivo de agendamiento y catálogo (toques en botones/listas)
         if ($interactiveId && str_starts_with($interactiveId, 'book_date_')) {
             $selectedDate = substr($interactiveId, 10);
             if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $selectedDate)) {
@@ -289,7 +322,6 @@ class WhatsAppBotService
 
             $context['date'] = $selectedDate;
 
-            // Si aún no tenemos nombre del cliente, pedirlo antes de confirmar
             if (empty($context['client_name'])) {
                 $dateFormatted = Carbon::parse($selectedDate)->locale('es')->isoFormat('dddd D [de] MMMM');
                 return [
@@ -304,35 +336,25 @@ class WhatsAppBotService
             return $this->buildBookingConfirmationReply($tenant, $context);
         }
 
-        // 6. Flujo de agendamiento — Paso 1 → Paso 2: Servicio elegido para agendar → mostrar fechas disponibles
         if ($interactiveId && str_starts_with($interactiveId, 'book_svc_')) {
             $serviceId = (int) substr($interactiveId, 9);
             return $this->buildAvailableDatesReply($tenant, $serviceId, $context);
         }
 
-        // 7. Iniciar flujo de agendamiento (botón "Agendar lavado" o palabras clave de agendar/fechas)
-        if (
-            $interactiveId === self::BTN_BOOK
-            || $this->matchesAny($normalized, ['agendar', 'cita', 'reservar', 'reserva', 'turno', 'fecha', 'fechas', 'disponibilidad', 'disponible', 'recogida'])
-        ) {
+        if ($interactiveId === self::BTN_BOOK) {
             return $this->buildBookSelectServiceReply($tenant);
         }
 
-        // 8. Ver ficha detallada de un servicio (desde catálogo)
         if ($interactiveId && str_starts_with($interactiveId, 'svc_')) {
             $serviceId = (int) substr($interactiveId, 4);
             return $this->buildServiceDetailReply($tenant, $serviceId);
         }
 
-        // 9. Ver catálogo de servicios y precios con calificaciones
-        if (
-            $interactiveId === self::BTN_SERVICES
-            || $this->matchesAny($normalized, ['precio', 'precios', 'servicio', 'servicios', 'catalogo', 'tarifa', 'tarifas', 'cuanto vale', 'cuanto cuesta', 'valor', 'lavado'])
-        ) {
+        if ($interactiveId === self::BTN_SERVICES) {
             return $this->buildServicesListReply($tenant);
         }
 
-        // 10. Reglas personalizadas configuradas desde el panel /admin/bot-whatsapp
+        // 4. Reglas personalizadas configuradas desde el panel /admin/bot-whatsapp
         $customRules = is_array($settings->keyword_rules) ? $settings->keyword_rules : [];
         foreach ($customRules as $rule) {
             if (empty($rule['is_active'])) {
@@ -349,7 +371,7 @@ class WhatsAppBotService
                 if ($responseText !== '') {
                     return [
                         'intent' => 'custom_keyword',
-                        'step' => 'custom_rule',
+                        'step' => 'idle',
                         'next_context' => null,
                         'type' => 'buttons',
                         'body' => $responseText,
@@ -360,8 +382,35 @@ class WhatsAppBotService
             }
         }
 
-        // 11. Saludos explícitos -> Menú de bienvenida
-        if ($this->matchesAny($normalized, ['hola', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'info', 'informacion'])) {
+        // 5. Verificar palabras clave disparadoras configuradas (ej: agenda, cita, lavado, casco...)
+        $triggerRaw = (string) ($settings->trigger_keywords ?? WhatsAppBotSetting::defaultValues($tenant)['trigger_keywords']);
+        $triggerKeywords = array_values(array_filter(array_map(
+            fn ($k) => $this->normalizeText($k),
+            explode(',', $triggerRaw)
+        )));
+
+        $matchedTrigger = !empty($triggerKeywords) && $this->matchesAny($normalized, $triggerKeywords);
+
+        // Si está en modo "solo palabras clave" y NO coincidió con ninguna, guardar silencio total
+        if ($onlyKeywords && !$matchedTrigger) {
+            return null;
+        }
+
+        // 6. Enrutar según intención detectada
+        if ($this->matchesAny($normalized, ['asesor', 'humano', 'soporte', 'reclamo', 'queja'])) {
+            return $this->buildHumanHandoffReply($tenant, $settings);
+        }
+
+        if ($this->matchesAny($normalized, ['precio', 'precios', 'servicio', 'servicios', 'catalogo', 'tarifa', 'cuanto vale', 'cuanto cuesta'])) {
+            return $this->buildServicesListReply($tenant);
+        }
+
+        if ($this->matchesAny($normalized, ['agendar', 'agenda', 'cita', 'reservar', 'reserva', 'fecha', 'fechas', 'disponibilidad'])) {
+            return $this->buildBookSelectServiceReply($tenant);
+        }
+
+        // Si coincidió con palabra clave general (ej. "lavado", "casco", "nitido") o modo abierto
+        if ($matchedTrigger || $this->matchesAny($normalized, ['hola', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'menu', 'inicio', 'info'])) {
             return $this->buildMainMenuReply(
                 $tenant,
                 $settings->welcome_message ?: WhatsAppBotSetting::defaultValues($tenant)['welcome_message'],
@@ -369,7 +418,7 @@ class WhatsAppBotService
             );
         }
 
-        // 12. Fallback controlado con botones del menú
+        // Fallback (solo aplica cuando only_trigger_on_keywords = false)
         return $this->buildMainMenuReply(
             $tenant,
             $settings->fallback_message ?: WhatsAppBotSetting::defaultValues($tenant)['fallback_message'],
@@ -701,15 +750,10 @@ class WhatsAppBotService
 
         return [
             'intent' => 'book_completed',
-            'step' => 'menu',
+            'step' => 'idle',
             'next_context' => null,
-            'type' => 'buttons',
+            'type' => 'text',
             'body' => $body,
-            'footer' => $tenant->name ?: 'NÍTIDO',
-            'buttons' => [
-                ['id' => self::BTN_SERVICES, 'title' => 'Ver servicios'],
-                ['id' => self::BTN_HUMAN, 'title' => 'Hablar con asesor'],
-            ],
         ];
     }
 

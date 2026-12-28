@@ -61,8 +61,8 @@ export class AdminLayoutComponent implements OnInit {
         this.router.navigate(['/admin/superadmin']);
       }
     } else {
-      // Diferir la carga de contadores de badges para cuando la CPU e interfaz estén en reposo
-      setTimeout(() => this.loadBadges(), 3500);
+      // Cargar contadores reales de clientes, servicios y citas al iniciar el shell
+      setTimeout(() => this.loadBadges(), 300);
     }
   }
 

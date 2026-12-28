@@ -44,9 +44,9 @@
             {{ currentUser()?.name || 'Administrador' }}
           </h3>
 
-          <!-- Cargo / Especialidad -->
-          <p class="text-[11px] text-slate-400 max-w-[220px] truncate mt-1 font-medium" [title]="currentUser()?.role === 'SUPER_ADMIN' ? 'Super Administrador / Nuvex' : 'Administradora / Especialista'">
-            {{ currentUser()?.role === 'SUPER_ADMIN' ? 'Super Administrador' : 'Administradora / Especialista en Belleza' }}
+          <!-- Cargo / Negocio -->
+          <p class="text-[11px] text-slate-400 max-w-[220px] truncate mt-1 font-medium" [title]="currentUser()?.role === 'SUPER_ADMIN' ? 'Super Administrador / Nuvex' : ('Administrador · ' + (currentTenant()?.name || 'NÍTIDO'))">
+            {{ currentUser()?.role === 'SUPER_ADMIN' ? 'Super Administrador' : ('Administrador · ' + (currentTenant()?.name || 'NÍTIDO')) }}
           </p>
 
           <!-- Botón de Acción 'Mi Perfil' -->
@@ -244,10 +244,10 @@
             </a>
           </div>
 
-          <!-- ================= GRUPO: CATÁLOGO DE BELLEZA ================= -->
+          <!-- ================= GRUPO: CATÁLOGO DE SERVICIOS ================= -->
           <div class="flex flex-col gap-1">
             <div class="flex items-center justify-between px-3 pt-2 pb-1 text-[11px] font-black uppercase tracking-wider text-slate-400 select-none">
-              <span>CATÁLOGO DE BELLEZA</span>
+              <span>CATÁLOGO DE SERVICIOS</span>
               <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
               </svg>

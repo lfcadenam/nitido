@@ -41,8 +41,8 @@ export class AdminNavigationService {
 
   readonly badgeCounts = signal<AdminBadgeCounts>({
     pendingAppointments: 0,
-    customers: 71,
-    services: 17,
+    customers: 0,
+    services: 0,
     waitlist: 0
   });
 

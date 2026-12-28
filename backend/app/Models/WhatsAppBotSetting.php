@@ -15,6 +15,8 @@ class WhatsAppBotSetting extends Model
     protected $fillable = [
         'tenant_id',
         'is_enabled',
+        'only_trigger_on_keywords',
+        'trigger_keywords',
         'welcome_message',
         'schedule_info_message',
         'handoff_message',
@@ -28,6 +30,7 @@ class WhatsAppBotSetting extends Model
     {
         return [
             'is_enabled' => 'boolean',
+            'only_trigger_on_keywords' => 'boolean',
             'handoff_pause_minutes' => 'integer',
             'cooldown_seconds' => 'integer',
             'keyword_rules' => 'array',
@@ -40,6 +43,8 @@ class WhatsAppBotSetting extends Model
 
         return [
             'is_enabled' => false,
+            'only_trigger_on_keywords' => true,
+            'trigger_keywords' => 'agenda, agendar, cita, lavado, casco, nitido, precio, precios, servicio, servicios',
             'welcome_message' => "Hola, bienvenido a {$brand}. Con gusto te ayudo. Selecciona una opción para continuar:",
             'schedule_info_message' => "Recogemos y entregamos tu casco con programación previa. Consulta nuestra disponibilidad y agenda tu cupo en línea aquí:",
             'handoff_message' => "Perfecto, he pausado las respuestas automáticas y un asesor de {$brand} te responderá por este mismo chat en breve.",

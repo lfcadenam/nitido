@@ -47,6 +47,8 @@ export class AdminWhatsAppBotComponent implements OnInit {
   // Formulario de configuración
   settings: WhatsAppBotSettings = {
     is_enabled: false,
+    only_trigger_on_keywords: true,
+    trigger_keywords: 'agenda, agendar, cita, lavado, casco, nitido, precio, precios, servicio, servicios',
     welcome_message: '',
     schedule_info_message: '',
     handoff_message: '',

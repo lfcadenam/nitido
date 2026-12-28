@@ -12,6 +12,8 @@ export interface BotKeywordRule {
 
 export interface WhatsAppBotSettings {
   is_enabled: boolean;
+  only_trigger_on_keywords: boolean;
+  trigger_keywords: string;
   welcome_message: string;
   schedule_info_message: string;
   handoff_message: string;

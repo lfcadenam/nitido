@@ -65,6 +65,8 @@ class WhatsAppBotAdminController extends Controller
             'data' => [
                 'settings' => [
                     'is_enabled' => (bool) $settings->is_enabled,
+                    'only_trigger_on_keywords' => (bool) ($settings->only_trigger_on_keywords ?? true),
+                    'trigger_keywords' => $settings->trigger_keywords ?? 'agenda, agendar, cita, lavado, casco, nitido, precio, precios, servicio, servicios',
                     'welcome_message' => $settings->welcome_message,
                     'schedule_info_message' => $settings->schedule_info_message,
                     'handoff_message' => $settings->handoff_message,
@@ -94,6 +96,8 @@ class WhatsAppBotAdminController extends Controller
 
         $validated = $request->validate([
             'is_enabled' => 'required|boolean',
+            'only_trigger_on_keywords' => 'sometimes|boolean',
+            'trigger_keywords' => 'nullable|string|max:500',
             'welcome_message' => 'required|string|max:1000',
             'schedule_info_message' => 'required|string|max:1000',
             'handoff_message' => 'required|string|max:1000',
@@ -119,6 +123,12 @@ class WhatsAppBotAdminController extends Controller
 
         $settings->update([
             'is_enabled' => (bool) $validated['is_enabled'],
+            'only_trigger_on_keywords' => array_key_exists('only_trigger_on_keywords', $validated)
+                ? (bool) $validated['only_trigger_on_keywords']
+                : (bool) ($settings->only_trigger_on_keywords ?? true),
+            'trigger_keywords' => array_key_exists('trigger_keywords', $validated)
+                ? trim((string) ($validated['trigger_keywords'] ?? ''))
+                : $settings->trigger_keywords,
             'welcome_message' => trim((string) $validated['welcome_message']),
             'schedule_info_message' => trim((string) $validated['schedule_info_message']),
             'handoff_message' => trim((string) $validated['handoff_message']),
