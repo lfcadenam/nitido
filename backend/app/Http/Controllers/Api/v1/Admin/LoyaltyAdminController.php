@@ -182,13 +182,28 @@ class LoyaltyAdminController extends Controller
 
     protected function formatCardSummary(LoyaltyCard $card, ?int $stampsPerReward = null): array
     {
-        $frontendUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/');
+        $baseUrl = '';
+        $tenantDomain = trim((string) ($card->tenant?->domain ?? ''));
+        if ($tenantDomain !== '' && ! str_contains($tenantDomain, 'localhost')) {
+            $baseUrl = str_starts_with($tenantDomain, 'http') ? $tenantDomain : "https://{$tenantDomain}";
+        } else {
+            $appUrl = trim((string) config('app.url', ''));
+            $frontendUrl = trim((string) config('app.frontend_url', ''));
+            if ($frontendUrl !== '' && ! str_contains($frontendUrl, 'localhost')) {
+                $baseUrl = $frontendUrl;
+            } elseif ($appUrl !== '' && ! str_contains($appUrl, 'localhost')) {
+                $baseUrl = $appUrl;
+            } else {
+                $baseUrl = request()->getSchemeAndHttpHost() ?: $appUrl;
+            }
+        }
+        $baseUrl = rtrim($baseUrl, '/');
         $target = $stampsPerReward ?? $this->loyaltyService->getStampsPerReward($card->tenant_id);
 
         return [
             'id' => $card->id,
             'card_token' => $card->card_token,
-            'card_url' => "{$frontendUrl}/mi-tarjeta/{$card->card_token}",
+            'card_url' => "{$baseUrl}/mi-tarjeta/{$card->card_token}",
             'customer' => [
                 'id' => $card->customer?->id,
                 'name' => $card->customer?->name ?? 'Cliente',

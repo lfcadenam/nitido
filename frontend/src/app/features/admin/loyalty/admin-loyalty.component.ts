@@ -158,8 +158,12 @@ export class AdminLoyaltyComponent implements OnInit {
     this.selectedCard.set(null);
   }
 
+  getPublicCardUrl(card: LoyaltyCardAdminItem): string {
+    return `${window.location.origin}/mi-tarjeta/${card.card_token}`;
+  }
+
   copyPublicLink(card: LoyaltyCardAdminItem): void {
-    const url = card.card_url || `${window.location.origin}/mi-tarjeta/${card.card_token}`;
+    const url = this.getPublicCardUrl(card);
     navigator.clipboard.writeText(url).then(() => {
       this.copiedToken.set(true);
       this.nuvexNotify.success('Enlace copiado', 'El enlace personal de la Tarjeta de Sellos fue copiado al portapapeles.');
