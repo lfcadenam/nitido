@@ -28,12 +28,13 @@ export class AdminServicesComponent implements OnInit {
 
   serviceForm = {
     name: '',
-    category: 'Manicura y Pedicura',
+    category: 'Lavado Integral',
     description: '',
     duration_minutes: 60,
     base_price: 35000,
-    deposit_amount: 10000,
-    requires_deposit: true,
+    deposit_amount: 0,
+    loyalty_stamps: 1,
+    requires_deposit: false,
     is_active: true,
     is_favorite: false,
     image_url: ''
@@ -81,12 +82,13 @@ export class AdminServicesComponent implements OnInit {
     this.serviceImagePreview.set(null);
     this.serviceForm = {
       name: '',
-      category: 'Manicura y Pedicura',
+      category: 'Lavado Integral',
       description: '',
       duration_minutes: 60,
       base_price: 40000,
-      deposit_amount: 15000,
-      requires_deposit: true,
+      deposit_amount: 0,
+      loyalty_stamps: 1,
+      requires_deposit: false,
       is_active: true,
       is_favorite: false,
       image_url: ''
@@ -100,11 +102,12 @@ export class AdminServicesComponent implements OnInit {
     this.serviceImagePreview.set(svc.image_url || null);
     this.serviceForm = {
       name: svc.name,
-      category: svc.category || 'Manicura y Pedicura',
+      category: svc.category || 'Lavado Integral',
       description: svc.description || '',
       duration_minutes: svc.duration_minutes,
       base_price: svc.base_price,
       deposit_amount: svc.deposit_amount,
+      loyalty_stamps: svc.loyalty_stamps !== undefined && svc.loyalty_stamps !== null ? Number(svc.loyalty_stamps) : 1,
       requires_deposit: svc.requires_deposit ?? (svc.deposit_amount > 0),
       is_active: svc.is_active,
       is_favorite: svc.is_favorite ?? false,
@@ -162,11 +165,12 @@ export class AdminServicesComponent implements OnInit {
 
     const formData = new FormData();
     formData.append('name', this.serviceForm.name.trim());
-    formData.append('category', this.serviceForm.category || 'Manicura y Pedicura');
+    formData.append('category', this.serviceForm.category || 'Lavado Integral');
     formData.append('description', this.serviceForm.description || '');
     formData.append('duration_minutes', this.serviceForm.duration_minutes.toString());
     formData.append('base_price', this.serviceForm.base_price.toString());
     formData.append('deposit_amount', this.serviceForm.deposit_amount.toString());
+    formData.append('loyalty_stamps', Math.max(0, Number(this.serviceForm.loyalty_stamps ?? 1)).toString());
     formData.append('is_active', this.serviceForm.is_active ? '1' : '0');
     formData.append('is_favorite', this.serviceForm.is_favorite ? '1' : '0');
 

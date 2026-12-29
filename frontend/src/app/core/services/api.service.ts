@@ -13,7 +13,8 @@ import {
   SalonProfile,
   PublicReviewsData,
   AppointmentReviewContext,
-  SubmitReviewPayload
+  SubmitReviewPayload,
+  PublicLoyaltyCard
 } from '../models/booking.models';
 
 @Injectable({
@@ -34,6 +35,7 @@ export class ApiService {
           ...s,
           price: Number(s.price || s.base_price || 0),
           deposit_amount: Number(s.deposit_amount || 0),
+          loyalty_stamps: s.loyalty_stamps !== undefined && s.loyalty_stamps !== null ? Number(s.loyalty_stamps) : 1,
           reviews_count: Number(s.reviews_count || 0),
           average_rating: Number(s.average_rating || 0)
         }));
@@ -153,6 +155,10 @@ export class ApiService {
       formData.append('receipt', request.receipt_file);
     }
 
+    if (request.use_loyalty_reward) {
+      formData.append('use_loyalty_reward', '1');
+    }
+
     return this.http.post<AppointmentResponse>(`${this.baseUrl}/appointments/book`, formData);
   }
 
@@ -240,6 +246,22 @@ export class ApiService {
     return this.http.post<{ success: boolean; message: string; data?: any }>(
       `${this.baseUrl}/reviews/appointment/${encodeURIComponent(clean)}`,
       payload
+    );
+  }
+
+  getLoyaltyCardByToken(token: string): Observable<{ success: boolean; data?: PublicLoyaltyCard; message?: string }> {
+    const clean = token.trim();
+    return this.http.get<{ success: boolean; data?: PublicLoyaltyCard; message?: string }>(
+      `${this.baseUrl}/loyalty/card/${encodeURIComponent(clean)}`
+    );
+  }
+
+  lookupLoyaltyCardByPhone(phone: string): Observable<{ success: boolean; data?: PublicLoyaltyCard; message?: string }> {
+    const clean = phone.replace(/\D/g, '');
+    const params = new HttpParams().set('phone', clean);
+    return this.http.get<{ success: boolean; data?: PublicLoyaltyCard; message?: string }>(
+      `${this.baseUrl}/loyalty/lookup`,
+      { params }
     );
   }
 }

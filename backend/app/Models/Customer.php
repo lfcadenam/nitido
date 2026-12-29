@@ -54,6 +54,27 @@ class Customer extends Model
             }
         });
 
+        static::created(function ($customer) {
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('loyalty_cards')) {
+                    LoyaltyCard::withoutGlobalScopes()->firstOrCreate(
+                        [
+                            'tenant_id' => $customer->tenant_id,
+                            'customer_id' => $customer->id,
+                        ],
+                        [
+                            'stamps_count' => 0,
+                            'total_stamps_earned' => 0,
+                            'available_rewards' => 0,
+                            'total_rewards_redeemed' => 0,
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                // No interrumpir la creación del cliente
+            }
+        });
+
         static::saved(function ($customer) {
             $customer->linkMatchingAppointments();
         });
@@ -67,6 +88,11 @@ class Customer extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class)->orderBy('appointment_date', 'desc')->orderBy('start_time', 'desc');
+    }
+
+    public function loyaltyCard(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(LoyaltyCard::class);
     }
 
     /**

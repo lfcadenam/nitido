@@ -43,6 +43,7 @@ class Tenant extends Model implements HasCurrentTenantLabel
         'max_concurrent_slots',
         'max_daily_capacity',
         'require_deposit',
+        'loyalty_stamps_per_reward',
         'is_active',
     ];
 
@@ -54,6 +55,7 @@ class Tenant extends Model implements HasCurrentTenantLabel
             'max_concurrent_slots' => 'integer',
             'max_daily_capacity' => 'integer',
             'require_deposit' => 'boolean',
+            'loyalty_stamps_per_reward' => 'integer',
         ];
     }
 
@@ -74,6 +76,12 @@ class Tenant extends Model implements HasCurrentTenantLabel
     public function requiresDeposit(): bool
     {
         return (bool) ($this->require_deposit ?? false);
+    }
+
+    public function getLoyaltyStampsPerReward(): int
+    {
+        $val = (int) ($this->loyalty_stamps_per_reward ?? LoyaltyCard::STAMPS_PER_REWARD);
+        return $val >= 2 ? $val : LoyaltyCard::STAMPS_PER_REWARD;
     }
 
     protected static function booted(): void

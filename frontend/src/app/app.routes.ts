@@ -13,6 +13,16 @@ export const routes: Routes = [
     path: 'calificar/:appointmentNumber',
     loadComponent: () => import('./features/review/review-form.component').then(m => m.ReviewFormComponent)
   },
+
+  // Tarjeta Digital de Sellos (Fidelización Pública)
+  {
+    path: 'mi-tarjeta',
+    loadComponent: () => import('./features/loyalty/loyalty-card.component').then(m => m.LoyaltyCardComponent)
+  },
+  {
+    path: 'mi-tarjeta/:token',
+    loadComponent: () => import('./features/loyalty/loyalty-card.component').then(m => m.LoyaltyCardComponent)
+  },
   
   // Acceso Administrativo (Login sin Layout)
   {
@@ -42,6 +52,10 @@ export const routes: Routes = [
       { 
         path: 'clientes', 
         loadComponent: () => import('./features/admin/customers/admin-customers.component').then(m => m.AdminCustomersComponent) 
+      },
+      { 
+        path: 'fidelizacion', 
+        loadComponent: () => import('./features/admin/loyalty/admin-loyalty.component').then(m => m.AdminLoyaltyComponent) 
       },
       { 
         path: 'espera', 

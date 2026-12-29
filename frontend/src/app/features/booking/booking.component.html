@@ -35,6 +35,12 @@
 
       <!-- Top Right Actions -->
       <div class="flex items-center gap-2 shrink-0">
+        <a routerLink="/mi-tarjeta" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-700 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors shadow-2xs cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="whitespace-nowrap">Mi Tarjeta</span>
+        </a>
         <button (click)="openLookupModal()" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-700 bg-white hover:bg-[#F0F9FF] hover:text-[#0284C7] hover:border-[#BAE6FD] transition-colors shadow-2xs cursor-pointer">
           <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -655,6 +661,63 @@
             </div>
           </div>
 
+          <!-- Banner Tarjeta de Sellos / Canje de Lavado Gratis -->
+          <div *ngIf="clientLoyalty() as loyalty" class="animate-fade-in">
+            <!-- Caso A: Tiene premio disponible y aplica al servicio seleccionado (1 casco) -->
+            <div *ngIf="canRedeemLoyaltyReward()"
+                 class="p-4 rounded-2xl border transition-all"
+                 [ngClass]="isLoyaltyRewardActive() ? 'bg-emerald-50 border-emerald-300 shadow-xs' : 'bg-white border-emerald-200'">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                      Tarjeta de Sellos · Premio Disponible
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">
+                      {{ loyalty.stamps_count }} / {{ loyalty.stamps_per_reward }} sellos
+                    </span>
+                  </div>
+                  <h5 class="font-bold text-slate-900 text-xs sm:text-sm mt-1.5">
+                    Tienes {{ loyalty.available_rewards }} {{ loyalty.available_rewards === 1 ? 'lavado gratis' : 'lavados gratis' }} disponible{{ loyalty.available_rewards === 1 ? '' : 's' }}
+                  </h5>
+                  <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                    Aplica tu premio en esta reserva para que el valor del servicio quede en <strong>$0 COP</strong> sin pagar abono.
+                  </p>
+                </div>
+                <button type="button"
+                        (click)="toggleLoyaltyReward()"
+                        class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border"
+                        [ngClass]="isLoyaltyRewardActive()
+                          ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                          : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'">
+                  {{ isLoyaltyRewardActive() ? 'Lavado gratis aplicado ($0)' : 'Aplicar lavado gratis ($0)' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Caso B: Tiene premio pero seleccionó un servicio combo (>1 casco o excluido) -->
+            <div *ngIf="!canRedeemLoyaltyReward() && loyalty.available_rewards > 0"
+                 class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+              <p class="text-slate-600">
+                Tienes <strong class="text-slate-900">{{ loyalty.available_rewards }} lavado gratis</strong> en tu Tarjeta de Sellos (aplica para servicios individuales de 1 casco).
+              </p>
+              <a *ngIf="loyalty.card_token" [routerLink]="['/mi-tarjeta', loyalty.card_token]" class="shrink-0 text-[11px] font-bold text-emerald-700 hover:underline">
+                Ver tarjeta
+              </a>
+            </div>
+
+            <!-- Caso C: Aún acumulando sellos -->
+            <div *ngIf="loyalty.available_rewards === 0 && loyalty.stamps_count > 0"
+                 class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+              <p class="text-slate-600">
+                Tarjeta de Sellos: <strong class="text-slate-900">{{ loyalty.stamps_count }} / {{ loyalty.stamps_per_reward }}</strong> sellos acumulados (te faltan {{ loyalty.stamps_remaining }} para tu lavado gratis).
+              </p>
+              <a *ngIf="loyalty.card_token" [routerLink]="['/mi-tarjeta', loyalty.card_token]" class="shrink-0 text-[11px] font-bold text-slate-700 hover:text-slate-900 underline">
+                Ver tarjeta
+              </a>
+            </div>
+          </div>
+
           <!-- Correo Electrónico Opcional -->
           <div>
             <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Correo Electrónico (Opcional)</label>
@@ -688,12 +751,14 @@
 
         <!-- Continue CTA (Flat Solid Color) -->
         <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p *ngIf="!isDepositRequired()" class="text-xs text-[#0284C7] font-bold flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-[#0284C7] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <p *ngIf="!isDepositRequired()" class="text-xs font-bold flex items-center gap-1.5"
+             [ngClass]="isLoyaltyRewardActive() ? 'text-emerald-700' : 'text-[#0284C7]'">
+            <svg class="w-4 h-4 shrink-0" [ngClass]="isLoyaltyRewardActive() ? 'text-emerald-600' : 'text-[#0284C7]'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
             </svg>
-            <span *ngIf="isRecurringClient()">Beneficio VIP: Confirmación instantánea sin anticipo</span>
-            <span *ngIf="!isRecurringClient()">Servicio sin anticipo: Confirmación directa</span>
+            <span *ngIf="isLoyaltyRewardActive()">Premio Tarjeta de Sellos: Lavado Gratis ($0 COP)</span>
+            <span *ngIf="!isLoyaltyRewardActive() && isRecurringClient()">Beneficio VIP: Confirmación instantánea sin anticipo</span>
+            <span *ngIf="!isLoyaltyRewardActive() && !isRecurringClient()">Servicio sin anticipo: Confirmación directa</span>
           </p>
           <div class="w-full sm:w-auto ml-auto flex justify-end">
             <!-- Si no requiere abono: Confirmar Cita Directa Sin Abono -->
@@ -702,8 +767,10 @@
                     (click)="submitBooking()"
                     [disabled]="!isStep3Valid() || isSubmitting()"
                     class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-2 tracking-wide shadow-xs"
-                    [ngClass]="isStep3Valid() && !isSubmitting() ? 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-xs hover:scale-[1.02] cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'">
-              <span *ngIf="!isSubmitting()">Confirmar Cita Inmediata (Sin Abono)</span>
+                    [ngClass]="isStep3Valid() && !isSubmitting()
+                      ? (isLoyaltyRewardActive() ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs hover:scale-[1.02] cursor-pointer' : 'bg-[#0284C7] text-white hover:bg-[#0369A1] shadow-xs hover:scale-[1.02] cursor-pointer')
+                      : 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none'">
+              <span *ngIf="!isSubmitting()">{{ isLoyaltyRewardActive() ? 'Confirmar Lavado Gratis ($0 COP)' : 'Confirmar Cita Inmediata (Sin Abono)' }}</span>
               <span *ngIf="isSubmitting()">Confirmando tu reserva...</span>
               <svg *ngIf="!isSubmitting()" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
@@ -754,7 +821,8 @@
       <div class="bg-white p-5 rounded-3xl border border-[#E2E8F0] shadow-xs mb-6">
         <div class="flex justify-between items-center text-xs text-stone-600 pb-2.5 border-b border-stone-100">
           <span class="font-medium">Valor Total del Servicio</span>
-          <span class="font-bold text-[#0F172A] text-base">${{ formatPrice(selectedService()?.price || selectedService()?.base_price) }} COP</span>
+          <span class="font-bold text-[#0F172A] text-base" *ngIf="!isLoyaltyRewardActive()">${{ formatPrice(selectedService()?.price || selectedService()?.base_price) }} COP</span>
+          <span class="font-bold text-emerald-700 text-base" *ngIf="isLoyaltyRewardActive()">$0 COP (Lavado Gratis)</span>
         </div>
         <div class="flex justify-between items-center text-xs text-[#0F172A] font-bold py-2.5 border-b border-stone-100">
           <span>Monto de Abono a Pagar Hoy</span>
@@ -763,8 +831,11 @@
         </div>
         <div class="flex justify-between items-center text-xs text-stone-500 pt-2.5">
           <span class="font-medium">Saldo Restante a Pagar en el Local</span>
-          <span class="font-bold text-[#0F172A] text-sm">
+          <span class="font-bold text-[#0F172A] text-sm" *ngIf="!isLoyaltyRewardActive()">
             ${{ formatPrice(isDepositRequired() ? ((selectedService()?.price || selectedService()?.base_price || 0) - (selectedService()?.deposit_amount || 0)) : (selectedService()?.price || selectedService()?.base_price || 0)) }} COP
+          </span>
+          <span class="font-bold text-emerald-700 text-sm" *ngIf="isLoyaltyRewardActive()">
+            $0 COP
           </span>
         </div>
       </div>

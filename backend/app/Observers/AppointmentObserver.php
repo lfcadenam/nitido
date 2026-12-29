@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Appointment;
 use App\Services\AppointmentMailNotificationService;
+use App\Services\LoyaltyService;
 use App\Services\WhatsAppNotificationService;
 use Illuminate\Support\Facades\Log;
 
@@ -14,7 +15,8 @@ class AppointmentObserver
     public function __construct(
         protected AppointmentMailNotificationService $mailService,
         protected \App\Services\BookingAvailabilityService $availabilityService,
-        protected WhatsAppNotificationService $whatsAppService
+        protected WhatsAppNotificationService $whatsAppService,
+        protected LoyaltyService $loyaltyService
     ) {}
 
     /**
@@ -97,32 +99,50 @@ class AppointmentObserver
 
         // 2. Detectar si el estado transitó a CANCELADO
         if (
-            !$appointment->skipObserverCancelWhatsApp
-            && $appointment->wasChanged('status')
+            $appointment->wasChanged('status')
             && $appointment->status === AppointmentStatus::CANCELLED
         ) {
             $originalStatus = $appointment->getOriginal('status');
             if ($originalStatus !== AppointmentStatus::CANCELLED && $originalStatus !== AppointmentStatus::CANCELLED->value) {
-                try {
-                    $this->whatsAppService->sendAppointmentCancelled($appointment, $appointment->cancellation_reason);
-                } catch (\Throwable $e) {
-                    Log::warning("No se pudo enviar WhatsApp de cancelación para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                // Devolver premio de lavado gratis si la cita cancelada fue redimida
+                if ($appointment->is_loyalty_reward) {
+                    try {
+                        $this->loyaltyService->refundRewardForCancelledAppointment($appointment);
+                    } catch (\Throwable $e) {
+                        Log::warning("No se pudo devolver premio de fidelización para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                    }
+                }
+
+                if (!$appointment->skipObserverCancelWhatsApp) {
+                    try {
+                        $this->whatsAppService->sendAppointmentCancelled($appointment, $appointment->cancellation_reason);
+                    } catch (\Throwable $e) {
+                        Log::warning("No se pudo enviar WhatsApp de cancelación para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                    }
                 }
             }
         }
 
-        // 3. Detectar si el estado transitó a COMPLETADO -> Invitar al cliente a calificar el servicio
+        // 3. Detectar si el estado transitó a COMPLETADO -> Sumar sellos por casco + Invitar a calificar
         if (
-            !$appointment->skipObserverCompletedWhatsApp
-            && $appointment->wasChanged('status')
+            $appointment->wasChanged('status')
             && $appointment->status === AppointmentStatus::COMPLETED
         ) {
             $originalStatus = $appointment->getOriginal('status');
             if ($originalStatus !== AppointmentStatus::COMPLETED && $originalStatus !== AppointmentStatus::COMPLETED->value) {
+                // Acreditar sellos de tarjeta de fidelización (por casco/servicio)
                 try {
-                    $this->whatsAppService->sendServiceReviewInvitation($appointment);
+                    $this->loyaltyService->awardStampsForCompletedAppointment($appointment);
                 } catch (\Throwable $e) {
-                    Log::warning("No se pudo enviar WhatsApp de calificación de servicio para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                    Log::warning("No se pudieron acreditar sellos de fidelización para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                }
+
+                if (!$appointment->skipObserverCompletedWhatsApp) {
+                    try {
+                        $this->whatsAppService->sendServiceReviewInvitation($appointment);
+                    } catch (\Throwable $e) {
+                        Log::warning("No se pudo enviar WhatsApp de calificación de servicio para cita #{$appointment->appointment_number}: " . $e->getMessage());
+                    }
                 }
             }
         }

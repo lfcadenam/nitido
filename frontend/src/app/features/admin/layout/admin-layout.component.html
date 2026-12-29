@@ -230,6 +230,19 @@
               </span>
             </a>
 
+            <!-- Tarjeta de Sellos (Fidelización) -->
+            <a
+              routerLink="/admin/fidelizacion"
+              (click)="closeSidebar()"
+              routerLinkActive="bg-white/15 text-white font-bold shadow-xs"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-white/10 font-medium transition-all cursor-pointer text-left no-underline"
+            >
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              <span class="truncate">Tarjeta de Sellos</span>
+            </a>
+
             <!-- Lista De Espera -->
             <a
               routerLink="/admin/espera"

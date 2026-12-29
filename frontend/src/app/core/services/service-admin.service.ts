@@ -12,6 +12,7 @@ export interface AdminServiceItem {
   formatted_duration?: string;
   base_price: number;
   deposit_amount: number;
+  loyalty_stamps?: number;
   is_active: boolean;
   is_favorite?: boolean;
   requires_deposit?: boolean;

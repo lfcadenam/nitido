@@ -1,0 +1,334 @@
+<div class="min-h-screen bg-[#F1F5F9] text-slate-900 flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a routerLink="/" class="flex items-center gap-2.5 min-w-0">
+        <img
+          [src]="logoUrl()"
+          [alt]="salon()?.name || 'NÍTIDO'"
+          class="h-10 w-10 rounded-xl object-cover ring-1 ring-slate-200"
+        />
+        <span class="text-base font-black tracking-tight text-slate-900 truncate">
+          {{ card()?.business?.name || salon()?.name || 'NÍTIDO' }}
+        </span>
+      </a>
+
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors shrink-0"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Agendar lavado
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 sm:px-6 py-7 sm:py-10">
+    <!-- Phone lookup form when no card is loaded -->
+    @if (!card() && !loading()) {
+      <div class="max-w-md mx-auto">
+        <div class="text-center mb-6">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 mb-1.5">
+            Programa de Fidelización
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Tarjeta de Fidelidad
+          </h1>
+          <p class="text-sm text-slate-500 mt-1.5">
+            Cada lavado de casco suma 1 sello NÍTIDO. Al completar 10 sellos recibes 1 lavado completamente gratis.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-[28px] border border-slate-200/80 shadow-sm p-6 sm:p-7">
+          <label for="loyalty-phone" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Consulta tu tarjeta con tu celular
+          </label>
+          <p class="text-xs text-slate-500 mb-4">
+            Ingresa el mismo número con el que agendas tus lavados en NÍTIDO.
+          </p>
+
+          <form (ngSubmit)="lookupByPhone()" class="flex flex-col gap-3">
+            <input
+              id="loyalty-phone"
+              type="tel"
+              name="phone"
+              [ngModel]="phoneInput()"
+              (ngModelChange)="phoneInput.set($event)"
+              placeholder="Ej: 3101234567"
+              class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 focus:bg-white transition-all"
+              autocomplete="tel"
+            />
+            <button
+              type="submit"
+              [disabled]="loading()"
+              class="w-full py-3.5 rounded-2xl bg-[#0B1628] text-white text-sm font-bold hover:bg-slate-800 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer"
+            >
+              Ver mi Tarjeta de Sellos
+            </button>
+          </form>
+
+          @if (errorMessage()) {
+            <div class="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+              {{ errorMessage() }}
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Loading Skeleton -->
+    @if (loading()) {
+      <div class="max-w-md mx-auto bg-white rounded-[28px] border border-slate-200/80 p-10 text-center shadow-xs">
+        <div class="w-8 h-8 border-2 border-slate-900 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-sm font-medium text-slate-500">Cargando tu Tarjeta de Fidelidad...</p>
+      </div>
+    }
+
+    <!-- Loaded Digital Stamp Card (Vertical Scalloped Seal Design) -->
+    @if (card() && !loading()) {
+      <div class="max-w-md mx-auto space-y-5">
+        <!-- Vertical Fidelity Card -->
+        <section class="relative overflow-hidden rounded-[34px] bg-[#0B1628] text-white px-5 sm:px-7 pt-6 pb-7 shadow-2xl shadow-slate-900/25 border border-slate-800">
+          <!-- Ambient soft lighting -->
+          <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+          <div class="relative z-10">
+            <!-- Top Brand Row inside Card -->
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img
+                  [src]="logoUrl()"
+                  [alt]="card()!.business.name"
+                  class="w-9 h-9 rounded-xl object-cover ring-1 ring-white/20 shrink-0"
+                />
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold tracking-wide text-sky-400 uppercase truncate">
+                    {{ card()!.business.name }}
+                  </p>
+                  <p class="text-[11px] text-slate-400 truncate">
+                    {{ card()!.customer_name }}
+                    @if (card()!.masked_phone) {
+                      · <span class="font-mono">{{ card()!.masked_phone }}</span>
+                    }
+                  </p>
+                </div>
+              </div>
+
+              <span class="shrink-0 inline-flex items-baseline gap-1 px-3 py-1 rounded-full bg-white/10 border border-white/15">
+                <span class="text-sm font-black text-amber-300">{{ card()!.stamps_count }}</span>
+                <span class="text-[11px] text-slate-300 font-semibold">/ {{ card()!.stamps_per_reward }}</span>
+              </span>
+            </div>
+
+            <!-- Centered Card Title -->
+            <div class="text-center mb-6">
+              <h1 class="text-3xl sm:text-[34px] font-black tracking-tight leading-[1.08] text-amber-200">
+                Tarjeta de<br />fidelidad
+              </h1>
+              <p class="text-xs text-slate-300/90 mt-2.5 font-medium">
+                Cada casco lavado suma 1 sello · {{ card()!.stamps_per_reward }} sellos = 1 lavado GRATIS
+              </p>
+            </div>
+
+            <!-- Grid for ALL Stamps (1 to stamps_per_reward) with NÍTIDO Logo -->
+            <div class="grid grid-cols-5 gap-2.5 sm:gap-3 mb-5">
+              @for (slot of slots(); track slot) {
+                @let filled = slot <= card()!.stamps_count;
+                <div class="relative aspect-square flex items-center justify-center select-none">
+                  <!-- Scalloped Seal SVG Background -->
+                  <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md transition-transform duration-300" [ngClass]="filled ? 'scale-[1.04]' : ''">
+                    <path
+                      d="M50 3 L56 9 L64 6 L68 13 L77 12 L79 20 L88 22 L87 30 L95 35 L92 43 L97 50 L92 57 L95 65 L87 70 L88 78 L79 80 L77 88 L68 87 L64 94 L56 91 L50 97 L44 91 L36 94 L32 87 L23 88 L21 80 L12 78 L13 70 L5 65 L8 57 L3 50 L8 43 L5 35 L13 30 L12 22 L21 20 L23 12 L32 13 L36 6 L44 9 Z"
+                      [attr.fill]="filled ? '#FDE68A' : '#162844'"
+                      [attr.stroke]="filled ? '#F59E0B' : '#263E63'"
+                      stroke-width="2"
+                    />
+                  </svg>
+
+                  <!-- Inner Logo Content -->
+                  <div class="absolute inset-0 flex items-center justify-center p-2 sm:p-2.5">
+                    <div
+                      class="w-full h-full rounded-full overflow-hidden flex items-center justify-center transition-all"
+                      [ngClass]="filled
+                        ? 'ring-2 ring-slate-900/20 shadow-md bg-slate-950'
+                        : 'bg-slate-900/50 ring-1 ring-white/10'"
+                    >
+                      <img
+                        [src]="logoUrl()"
+                        [alt]="'Sello ' + slot"
+                        class="w-full h-full object-cover transition-all"
+                        [ngClass]="filled ? 'opacity-100 scale-105' : 'opacity-25 grayscale'"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Slot Number / Check Pill -->
+                  @if (filled) {
+                    <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow-sm ring-2 ring-[#0B1628]">
+                      <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                  } @else {
+                    <span class="absolute bottom-0.5 right-1 text-[9px] font-bold text-slate-400/90">
+                      {{ slot }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Reward Section: Dynamic Free Wash # -->
+            <div class="mt-2 pt-4 border-t border-white/10 flex items-center justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  Premio · Lavada #{{ card()!.stamps_per_reward + 1 }} Gratis
+                </p>
+                @if (card()!.available_rewards > 0) {
+                  <p class="text-sm font-extrabold text-white mt-0.5 leading-snug">
+                    ¡Tienes {{ card()!.available_rewards }} {{ card()!.available_rewards === 1 ? 'lavado gratis' : 'lavados gratis' }} listo!
+                  </p>
+                } @else {
+                  <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                    Te {{ card()!.stamps_remaining === 1 ? 'falta' : 'faltan' }}
+                    <strong class="text-white">{{ card()!.stamps_remaining }}</strong>
+                    {{ card()!.stamps_remaining === 1 ? 'sello' : 'sellos' }} para desbloquear tu lavado gratis ($0 COP).
+                  </p>
+                }
+
+                <!-- Compact progress bar -->
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-3">
+                  <div
+                    class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-400 transition-all duration-500"
+                    [style.width.%]="progressPercent()"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Reward Scalloped Medallion -->
+              @let rewardReady = card()!.available_rewards > 0;
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center select-none">
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg">
+                  <path
+                    d="M50 3 L56 9 L64 6 L68 13 L77 12 L79 20 L88 22 L87 30 L95 35 L92 43 L97 50 L92 57 L95 65 L87 70 L88 78 L79 80 L77 88 L68 87 L64 94 L56 91 L50 97 L44 91 L36 94 L32 87 L23 88 L21 80 L12 78 L13 70 L5 65 L8 57 L3 50 L8 43 L5 35 L13 30 L12 22 L21 20 L23 12 L32 13 L36 6 L44 9 Z"
+                    [attr.fill]="rewardReady ? '#00C975' : '#E11D48'"
+                    [attr.stroke]="rewardReady ? '#6EE7B7' : '#FDA4AF'"
+                    stroke-width="2"
+                  />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+                  <span class="text-[8px] font-black uppercase tracking-wider text-white/90 leading-none">
+                    LAVADA #{{ card()!.stamps_per_reward + 1 }}
+                  </span>
+                  <span class="text-sm font-black tracking-tight text-white leading-tight mt-0.5">
+                    GRATIS
+                  </span>
+                  <span class="text-[10px] font-bold text-white/90 leading-none mt-0.5">
+                    $0 COP
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Available Rewards CTA -->
+        @if (card()!.available_rewards > 0) {
+          <div class="rounded-[24px] bg-emerald-50 border border-emerald-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Premio desbloqueado
+              </p>
+              <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">
+                Agenda tu próxima cita con este mismo celular y aplica tu lavado gratis automáticamente por <strong>$0 COP</strong>.
+              </p>
+            </div>
+            <a
+              routerLink="/"
+              class="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors"
+            >
+              Canjear ahora
+            </a>
+          </div>
+        }
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+            <p class="text-[11px] font-semibold text-slate-500">Total sellos acumulados</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ card()!.total_stamps_earned }}</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+            <p class="text-[11px] font-semibold text-slate-500">Lavados gratis canjeados</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ card()!.total_rewards_redeemed }}</p>
+          </div>
+        </div>
+
+        <!-- Transaction History -->
+        <section class="bg-white rounded-[24px] border border-slate-200/80 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Historial de movimientos</h3>
+            <span class="text-xs text-slate-400">Últimos {{ card()!.transactions.length }}</span>
+          </div>
+
+          @if (card()!.transactions.length === 0) {
+            <p class="text-xs text-slate-500 py-4 text-center">
+              Aún no hay movimientos registrados en tu tarjeta.
+            </p>
+          } @else {
+            <div class="divide-y divide-slate-100">
+              @for (tx of card()!.transactions; track tx.id) {
+                <div class="py-3 flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
+                      {{ tx.description }}
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                      {{ transactionTypeLabel(tx.type) }}
+                      @if (tx.created_at) {
+                        · {{ formatDate(tx.created_at) }}
+                      }
+                    </p>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-1">
+                    @if (tx.stamps_delta !== 0) {
+                      <span
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                        [ngClass]="tx.stamps_delta > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+                      >
+                        {{ tx.stamps_delta > 0 ? '+' : '' }}{{ tx.stamps_delta }}
+                        {{ tx.stamps_delta === 1 || tx.stamps_delta === -1 ? 'sello' : 'sellos' }}
+                      </span>
+                    }
+                    @if (tx.rewards_delta !== 0) {
+                      <span
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                        [ngClass]="tx.rewards_delta > 0 ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'"
+                      >
+                        {{ tx.rewards_delta > 0 ? '+' : '' }}{{ tx.rewards_delta }} premio
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Secondary action: check another phone -->
+        <div class="text-center pt-1">
+          <button
+            type="button"
+            (click)="resetSearch()"
+            class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-4 transition-colors cursor-pointer"
+          >
+            Consultar otro número de celular
+          </button>
+        </div>
+      </div>
+    }
+  </main>
+</div>

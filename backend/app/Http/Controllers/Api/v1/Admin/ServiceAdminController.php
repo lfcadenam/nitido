@@ -89,6 +89,7 @@ class ServiceAdminController extends Controller
             'duration_minutes' => 'required|integer|min:5|max:480',
             'base_price' => 'required|numeric|min:0',
             'deposit_amount' => 'required|numeric|min:0',
+            'loyalty_stamps' => 'nullable|integer|min:0|max:20',
             'is_active' => 'nullable|boolean',
             'is_favorite' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
@@ -111,6 +112,7 @@ class ServiceAdminController extends Controller
             'duration_minutes' => (int) $validated['duration_minutes'],
             'base_price' => (float) $validated['base_price'],
             'deposit_amount' => (float) $validated['deposit_amount'],
+            'loyalty_stamps' => isset($validated['loyalty_stamps']) ? (int) $validated['loyalty_stamps'] : 1,
             'image_url' => $imageUrl,
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
             'is_favorite' => $request->has('is_favorite') ? $request->boolean('is_favorite') : false,
@@ -138,6 +140,7 @@ class ServiceAdminController extends Controller
             'duration_minutes' => 'nullable|integer|min:5|max:480',
             'base_price' => 'nullable|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
+            'loyalty_stamps' => 'nullable|integer|min:0|max:20',
             'is_active' => 'nullable|boolean',
             'is_favorite' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
@@ -164,6 +167,9 @@ class ServiceAdminController extends Controller
         }
         if (isset($validated['deposit_amount'])) {
             $service->deposit_amount = (float) $validated['deposit_amount'];
+        }
+        if (array_key_exists('loyalty_stamps', $validated) && $validated['loyalty_stamps'] !== null) {
+            $service->loyalty_stamps = (int) $validated['loyalty_stamps'];
         }
         if ($request->has('is_active')) {
             $service->is_active = $request->boolean('is_active');
@@ -250,6 +256,7 @@ class ServiceAdminController extends Controller
             'formatted_duration' => $service->formatted_duration,
             'base_price' => (float) $service->base_price,
             'deposit_amount' => (float) $service->deposit_amount,
+            'loyalty_stamps' => (int) ($service->loyalty_stamps ?? 1),
             'is_active' => (bool) $service->is_active,
             'is_favorite' => (bool) $service->is_favorite,
             'sort_order' => (int) $service->sort_order,

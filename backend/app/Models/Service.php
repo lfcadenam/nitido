@@ -25,6 +25,7 @@ class Service extends Model
         'image_url',
         'is_active',
         'is_favorite',
+        'loyalty_stamps',
         'sort_order',
     ];
 
@@ -37,6 +38,7 @@ class Service extends Model
             'deposit_amount' => 'decimal:2',
             'is_active' => 'boolean',
             'is_favorite' => 'boolean',
+            'loyalty_stamps' => 'integer',
             'sort_order' => 'integer',
         ];
     }

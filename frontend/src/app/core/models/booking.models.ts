@@ -8,6 +8,7 @@ export interface Service {
   base_price?: number;
   price?: number;
   deposit_amount: number;
+  loyalty_stamps?: number;
   image_url?: string;
   is_active: boolean;
   is_favorite?: boolean;
@@ -43,6 +44,16 @@ export interface AvailableDateItem {
   status_label?: string;
 }
 
+export interface ClientLoyaltySummary {
+  stamps_count: number;
+  stamps_per_reward: number;
+  stamps_remaining: number;
+  available_rewards: number;
+  total_stamps_earned: number;
+  total_rewards_redeemed: number;
+  card_token?: string | null;
+}
+
 export interface ClientProfile {
   name: string;
   phone: string;
@@ -56,6 +67,7 @@ export interface ClientProfile {
   is_legacy?: boolean;
   is_new?: boolean;
   is_registered?: boolean;
+  loyalty?: ClientLoyaltySummary | null;
 }
 
 export interface AppointmentBookingRequest {
@@ -68,6 +80,7 @@ export interface AppointmentBookingRequest {
   client_notes?: string;
   payment_method: 'NEQUI' | 'BOLD' | 'CASH';
   receipt_file?: File;
+  use_loyalty_reward?: boolean;
 }
 
 export interface AppointmentResponse {
@@ -87,8 +100,10 @@ export interface AppointmentResponse {
     payment_status: string;
     payment_method: string;
     total_price: number;
+    total_amount?: number;
     deposit_amount: number;
     balance_due: number;
+    is_loyalty_reward?: boolean;
     whatsapp_link?: string;
     receipt_path?: string;
   };
@@ -191,5 +206,33 @@ export interface SubmitReviewPayload {
   comment?: string;
   client_name?: string;
 }
+
+export interface PublicLoyaltyTransaction {
+  id: number;
+  type: 'earn' | 'redeem' | 'refund' | 'manual_adjust' | string;
+  stamps_delta: number;
+  rewards_delta: number;
+  description: string;
+  created_at?: string | null;
+}
+
+export interface PublicLoyaltyCard {
+  card_token: string;
+  customer_name: string;
+  masked_phone: string;
+  stamps_count: number;
+  stamps_per_reward: number;
+  stamps_remaining: number;
+  available_rewards: number;
+  total_stamps_earned: number;
+  total_rewards_redeemed: number;
+  last_stamp_at?: string | null;
+  business: {
+    name: string;
+    logo_url?: string | null;
+  };
+  transactions: PublicLoyaltyTransaction[];
+}
+
 
 

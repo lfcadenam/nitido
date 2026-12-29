@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\v1\Admin\AppointmentAdminController;
 use App\Http\Controllers\Api\v1\Admin\BlockedSlotAdminController;
 use App\Http\Controllers\Api\v1\Admin\CalendarAdminController;
 use App\Http\Controllers\Api\v1\Admin\CustomerAdminController;
+use App\Http\Controllers\Api\v1\Admin\LoyaltyAdminController;
 use App\Http\Controllers\Api\v1\Admin\ReviewAdminController;
 use App\Http\Controllers\Api\v1\Admin\ServiceAdminController;
 use App\Http\Controllers\Api\v1\Admin\WaitlistAdminController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\v1\AppointmentBookingController;
 use App\Http\Controllers\Api\v1\Auth\AuthController;
 use App\Http\Controllers\Api\v1\AvailabilityController;
 use App\Http\Controllers\Api\v1\IntegrationController;
+use App\Http\Controllers\Api\v1\LoyaltyController;
 use App\Http\Controllers\Api\v1\MetaWhatsAppWebhookController;
 use App\Http\Controllers\Api\v1\PaymentController;
 use App\Http\Controllers\Api\v1\ReviewController;
@@ -66,6 +68,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/availability/dates', [AvailabilityController::class, 'dates']);
             Route::get('/payments/nequi-info', [PaymentController::class, 'getNequiInfo']);
             Route::get('/reviews/public', [ReviewController::class, 'publicIndex']);
+            Route::get('/loyalty/card/{token}', [LoyaltyController::class, 'showByToken']);
+            Route::get('/loyalty/lookup', [LoyaltyController::class, 'lookupByPhone']);
         });
 
         // --- Endpoints Sensibles (60 peticiones/minuto) ---
@@ -202,6 +206,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/whatsapp-bot/conversations', [WhatsAppBotAdminController::class, 'conversations']);
         Route::get('/whatsapp-bot/conversations/{id}', [WhatsAppBotAdminController::class, 'showConversation']);
         Route::post('/whatsapp-bot/conversations/{id}/toggle-pause', [WhatsAppBotAdminController::class, 'togglePause']);
+
+        // Fidelización · Tarjeta de Sellos
+        Route::get('/loyalty', [LoyaltyAdminController::class, 'index']);
+        Route::put('/loyalty/settings', [LoyaltyAdminController::class, 'updateSettings']);
+        Route::get('/loyalty/{id}', [LoyaltyAdminController::class, 'show']);
+        Route::post('/loyalty/{id}/adjust', [LoyaltyAdminController::class, 'adjust']);
     });
 
     // =========================================================================

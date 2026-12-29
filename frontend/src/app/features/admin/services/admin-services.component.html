@@ -86,7 +86,9 @@
                   <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                     <div>
                       <span class="block text-xs font-bold text-slate-900">{{ formatCurrency(svc.base_price) }}</span>
-                      <span class="block text-[10px] text-slate-400">Duración: {{ svc.duration_minutes }} min • Abono: {{ formatCurrency(svc.deposit_amount) }}</span>
+                      <span class="block text-[10px] text-slate-400">
+                        Duración: {{ svc.duration_minutes }} min • Sellos: {{ svc.loyalty_stamps ?? 1 }}
+                      </span>
                     </div>
                     <div class="flex items-center gap-1.5">
                       <button (click)="openEditServiceModal(svc)" class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold hover:bg-slate-100 text-slate-700 cursor-pointer transition-colors">
@@ -193,7 +195,7 @@
 
         <div>
           <label class="block text-xs font-semibold mb-1">Nombre del Servicio</label>
-          <input type="text" [(ngModel)]="serviceForm.name" placeholder="Ej: Manicura Rusa con Esmaltado Semipermanente" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200" />
+          <input type="text" [(ngModel)]="serviceForm.name" placeholder="Ej: Lavado Integral de Casco" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200" />
         </div>
 
         <div>
@@ -212,16 +214,23 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Precio Total (COP)</label>
             <input type="number" [(ngModel)]="serviceForm.base_price" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Abono Requerido (COP)</label>
+            <label class="block text-xs font-semibold mb-1">Abono (COP)</label>
             <input type="number" [(ngModel)]="serviceForm.deposit_amount" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 font-bold" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Sellos (Cascos)</label>
+            <input type="number" min="0" max="20" [(ngModel)]="serviceForm.loyalty_stamps" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 font-bold" />
+          </div>
         </div>
+        <p class="text-[11px] text-slate-400 -mt-2">
+          Sellos que suma este servicio a la Tarjeta de Sellos al completarse (ej. 1 = lavado individual, 2 = combo 2 cascos, 0 = no acumula).
+        </p>
 
         <div class="flex flex-col gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200">
           <div class="flex items-center gap-2">

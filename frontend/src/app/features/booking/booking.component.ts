@@ -1,17 +1,18 @@
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { StorageService } from '../../core/services/storage.service';
 import { NuvexNotificationService } from '../../core/services/nuvex-notification.service';
-import { Service, AvailableSlot, AvailableDateItem, ClientProfile, AppointmentResponse, SalonProfile, PublicReview } from '../../core/models/booking.models';
+import { Service, AvailableSlot, AvailableDateItem, ClientProfile, ClientLoyaltySummary, AppointmentResponse, SalonProfile, PublicReview } from '../../core/models/booking.models';
 import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-booking',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './booking.component.html',
   styleUrls: ['./booking.component.css']
 })
@@ -139,6 +140,8 @@ export class BookingComponent implements OnInit {
   isExistingClient = signal<boolean>(false);
   isRecurringClient = signal<boolean>(false);
   existingClientName = signal<string>('');
+  clientLoyalty = signal<ClientLoyaltySummary | null>(null);
+  useLoyaltyReward = signal<boolean>(false);
   isCheckingClient = signal<boolean>(false);
   copiedNequi = signal<boolean>(false);
   paymentMethod = signal<'NEQUI' | 'BOLD'>('NEQUI');
@@ -146,7 +149,32 @@ export class BookingComponent implements OnInit {
     return !!this.salonProfile()?.is_bold_enabled;
   });
 
+  canRedeemLoyaltyReward = computed(() => {
+    const loyalty = this.clientLoyalty();
+    const svc = this.selectedService();
+    if (!loyalty || loyalty.available_rewards < 1 || !svc) {
+      return false;
+    }
+    const stamps = svc.loyalty_stamps !== undefined && svc.loyalty_stamps !== null ? Number(svc.loyalty_stamps) : 1;
+    return stamps === 1;
+  });
+
+  isLoyaltyRewardActive = computed(() => {
+    return this.useLoyaltyReward() && this.canRedeemLoyaltyReward();
+  });
+
+  toggleLoyaltyReward(): void {
+    if (!this.canRedeemLoyaltyReward()) {
+      this.useLoyaltyReward.set(false);
+      return;
+    }
+    this.useLoyaltyReward.update(v => !v);
+  }
+
   isDepositRequired = computed(() => {
+    if (this.isLoyaltyRewardActive()) {
+      return false;
+    }
     const profile = this.salonProfile();
     if (profile && profile.require_deposit === false) {
       return false;
@@ -421,6 +449,8 @@ export class BookingComponent implements OnInit {
           this.isRecurringClient.set(false);
           this.existingClientName.set('');
         }
+        this.clientLoyalty.set(null);
+        this.useLoyaltyReward.set(false);
       }
     });
   }
@@ -489,6 +519,8 @@ export class BookingComponent implements OnInit {
       this.isExistingClient.set(false);
       this.isRecurringClient.set(false);
       this.existingClientName.set('');
+      this.clientLoyalty.set(null);
+      this.useLoyaltyReward.set(false);
       this.lastLookedUpPhone = '';
       return;
     }
@@ -507,6 +539,8 @@ export class BookingComponent implements OnInit {
           const recurring = profile.is_recurring === true || profile.is_new === false || profile.is_legacy === true || profile.is_registered === true;
           this.isRecurringClient.set(recurring);
           this.existingClientName.set(profile.name);
+          this.clientLoyalty.set(profile.loyalty ?? null);
+          this.useLoyaltyReward.set(false);
           this.clientForm.patchValue({
             name: profile.name,
             email: profile.email || this.clientForm.get('email')?.value || ''
@@ -516,6 +550,8 @@ export class BookingComponent implements OnInit {
           this.isExistingClient.set(false);
           this.isRecurringClient.set(false);
           this.existingClientName.set('');
+          this.clientLoyalty.set(null);
+          this.useLoyaltyReward.set(false);
         }
       },
       error: () => {
@@ -857,7 +893,8 @@ export class BookingComponent implements OnInit {
       client_email: formVal.email ? formVal.email.trim() : undefined,
       client_notes: formVal.notes ? formVal.notes.trim() : '',
       payment_method: paymentMethodToSend,
-      receipt_file: this.isDepositRequired() ? (this.receiptFile || undefined) : undefined
+      receipt_file: this.isDepositRequired() ? (this.receiptFile || undefined) : undefined,
+      use_loyalty_reward: this.isLoyaltyRewardActive()
     }).subscribe({
       next: (res: AppointmentResponse) => {
         this.isSubmitting.set(false);
